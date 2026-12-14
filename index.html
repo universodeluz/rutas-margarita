@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rutero Margarita | Movilidad Insular Inteligente</title>
-  
-  <!-- Manifest PWA -->
+
   <meta name="theme-color" content="#0f172a">
   <link rel="manifest" href="data:application/manifest+json,{
     'name': 'Rutero Margarita',
@@ -21,11 +20,8 @@
     }]
   }">
 
-  <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
@@ -247,7 +243,6 @@
     }
     .btn-action:hover { background: #0369a1; }
 
-    /* ESTILOS TARJETA REISEKORT MARGARITA ("MI PASE") */
     .reisekort-card {
       background: linear-gradient(135deg, #0284c7 0%, #0f172a 70%, #1e293b 100%);
       border: 1px solid #38bdf8;
@@ -394,7 +389,6 @@
 
   <div class="app-container">
 
-    <!-- PESTAÑA 1: INICIO -->
     <div id="tab-home" class="tab-content active">
       <div class="hero-banner">
         <h2>Explora Nueva Esparta</h2>
@@ -416,7 +410,7 @@
 
       <div class="city-card">
         <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 12px;">Accesos Frecuentes y Novedades</h3>
-        
+
         <div class="fav-item-row" onclick="quickSelectRoute('ruta-70')">
           <div class="fav-info">
             <div class="fav-icon" style="background: rgba(217, 4, 41, 0.2); color: var(--insular-red);"><i class="fa-solid fa-star"></i></div>
@@ -452,7 +446,6 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 2: LÍNEAS Y MAPA -->
     <div id="tab-lines" class="tab-content">
       <div class="grid-layout">
         <div class="routes-sidebar" id="routesList"></div>
@@ -460,7 +453,7 @@
           <div id="map"></div>
           <div class="bcv-floating-bar">
             <div style="display: flex; align-items: center; gap: 6px;">
-              <i class="fa-solid fa-calculator"></i> Tasa BCV: 
+              <i class="fa-solid fa-calculator"></i> Tasa BCV:
               <input type="number" id="exchangeRate" class="rate-input" value="88.50" step="0.1" oninput="updateAllCurrencyViews()">
               <button class="btn-action" onclick="fetchBcvRate()"><i class="fa-solid fa-rotate"></i></button>
             </div>
@@ -470,8 +463,12 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 3: MI PASE (BILLETERA REISEKORT + QR + MODO CONDUCTOR) -->
     <div id="tab-pass" class="tab-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.75rem; color: var(--text-muted);">
+        <span>Estado del motor: <strong id="backendModeBadge" style="color: #38bdf8;">Verificando...</strong></span>
+        <span>ID Prueba: <code id="testUserIdBadge" style="color: #cbd5e1;"></code></span>
+      </div>
+
       <div class="role-switcher">
         <button id="btnRolePassenger" class="role-btn active" onclick="setPassRole('passenger')">
           <i class="fa-solid fa-user"></i> Pasajero
@@ -481,7 +478,6 @@
         </button>
       </div>
 
-      <!-- VISTA PASAJERO -->
       <div id="passengerView">
         <div class="reisekort-card">
           <div style="display: flex; justify-content: space-between; align-items: flex-start;">
@@ -510,7 +506,7 @@
 
           <select id="passRouteSelect" class="subline-select"></select>
 
-          <button onclick="generateTripTicket()" class="btn-action" style="width: 100%; padding: 12px; font-size: 0.9rem; background: var(--insular-green); margin-top: 6px;">
+          <button id="btnGenerateTicket" onclick="generateTripTicket()" class="btn-action" style="width: 100%; padding: 12px; font-size: 0.9rem; background: var(--insular-green); margin-top: 6px;">
             <i class="fa-solid fa-ticket"></i> Validar Viaje y Generar QR
           </button>
 
@@ -527,7 +523,7 @@
         <div class="city-card">
           <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"><i class="fa-solid fa-bolt" style="color: var(--insular-sun);"></i> Recargar Saldo</h3>
           <p style="font-size: 0.78rem; color: var(--text-muted);">Simula una recarga instantánea vía Pago Móvil (Bs. a tasa BCV) o Binance Pay (USDT).</p>
-          
+
           <div style="margin-top: 10px;">
             <select id="topupMethod" class="subline-select">
               <option value="Pago Móvil (Bs. tasa BCV)">Pago Móvil Bancario (Bs. tasa BCV)</option>
@@ -550,7 +546,6 @@
         </div>
       </div>
 
-      <!-- VISTA CONDUCTOR / VALIDADOR -->
       <div id="driverView" style="display: none;">
         <div class="city-card" style="border-color: var(--insular-sun);">
           <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 6px;">
@@ -573,7 +568,7 @@
 
           <input type="text" id="driverTicketInput" class="text-input" placeholder="Código de ticket (ej. MGA-123456) o contenido QR...">
 
-          <button class="btn-action" style="width: 100%; padding: 11px; font-size: 0.88rem; background: var(--insular-green);" onclick="validateDriverTicket()">
+          <button id="btnValidateDriver" class="btn-action" style="width: 100%; padding: 11px; font-size: 0.88rem; background: var(--insular-green);" onclick="validateDriverTicket()">
             <i class="fa-solid fa-check-double"></i> Verificar y Marcar Ticket como Usado
           </button>
 
@@ -591,14 +586,12 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 4: PUERTOS Y MARÍTIMO -->
     <div id="tab-maritime" class="tab-content">
       <div class="city-card">
         <h2 style="font-size: 1.15rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-anchor" style="color: var(--insular-blue);"></i> Conexiones Marítimas e Interinsulares</h2>
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">Visualiza en el mapa o abre directamente la navegación en Google Maps.</p>
-        
+
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
-          
           <div class="maritime-card">
             <span class="maritime-badge badge-ferry">Navibus / Gran Cacique</span>
             <h4 style="font-size: 0.95rem; margin: 2px 0;">Punta de Piedras ➔ Puerto La Cruz</h4>
@@ -658,17 +651,15 @@
               <a href="https://www.google.com/maps/dir/?api=1&destination=Faro+de+La+Puntilla+Porlamar" target="_blank" class="btn-action" style="background: #16a34a;"><i class="fa-solid fa-location-arrow"></i> Google Maps</a>
             </div>
           </div>
-
         </div>
       </div>
     </div>
 
-    <!-- PESTAÑA 5: TAXIS Y PRIVADOS -->
     <div id="tab-taxis" class="tab-content">
       <div class="city-card">
         <h2 style="font-size: 1.1rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-taxi" style="color: var(--insular-sun);"></i> Directorio de Taxis y Movilidad Privada</h2>
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">Líneas confiables con cobertura en Nueva Esparta.</p>
-        
+
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem;">
           <div class="taxi-box">
             <h4 style="font-size: 0.95rem; margin-bottom: 4px;">Taxi Sambil / Pampatar</h4>
@@ -691,7 +682,6 @@
 
   </div>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
   <nav class="bottom-nav-bar">
     <button class="nav-item active" onclick="switchTab('tab-home', event)">
       <i class="fa-solid fa-compass"></i>
@@ -719,10 +709,35 @@
     <p><strong>Rutero Margarita</strong> &copy; 2026 — Movilidad Urbana e Insular.</p>
   </footer>
 
-  <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
+    // Prueba interna: clave publishable configurada (sin clave secreta)
+    const SUPABASE_URL = "https://bbyjdkkahtbrrf6kuvphg.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_2byJdkkAHt-BrrF6KUvphg_oFoNOEVf";
+
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY.length > 20;
+
+    const supabaseClient = (isSupabaseConfigured && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    function getOrCreateTestUserId() {
+      let id = localStorage.getItem('mga_test_user_id');
+      if (!id) {
+        id = (crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : '10000000-1000-4000-8000-' + Math.floor(100000000000 + Math.random() * 900000000000);
+        localStorage.setItem('mga_test_user_id', id);
+      }
+      return id;
+    }
+
+    const testUserId = getOrCreateTestUserId();
+
     const routesData = [
       {
         id: "ruta-70",
@@ -775,12 +790,12 @@
     ];
 
     const passTariffs = [
-      { label: "Nueva Ruta 70 (Juan Griego ➔ Bayside)", usd: 1.50 },
-      { label: "Porlamar ↔ Punta de Piedras (Bus Margarita)", usd: 1.00 },
-      { label: "Porlamar ↔ Península de Macanao", usd: 2.00 },
-      { label: "Antolín del Campo (Ruta Corta)", usd: 0.75 },
-      { label: "Porlamar ↔ Juangriego", usd: 1.00 },
-      { label: "Lancha Terminal La Isleta ➔ Isla de Coche", usd: 4.00 }
+      { routeId: "ruta-70", label: "Nueva Ruta 70 (Juan Griego ➔ C.C. Bayside)", usd: 1.50 },
+      { routeId: "porlamar-punta-de-piedras", label: "Porlamar ↔ Punta de Piedras (Bus Margarita)", usd: 1.00 },
+      { routeId: "porlamar-macanao", label: "Porlamar ↔ Península de Macanao", usd: 2.00 },
+      { routeId: "antolin-corto", label: "Antolín del Campo (Ruta Corta Interna)", usd: 0.75 },
+      { routeId: "porlamar-juangriego", label: "Porlamar ↔ Juangriego", usd: 1.00 },
+      { routeId: "coche-isleta", label: "Lancha Terminal La Isleta ➔ Isla de Coche", usd: 4.00 }
     ];
 
     const maritimeRoutes = {
@@ -809,7 +824,7 @@
     function switchTab(tabId, event) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.bottom-nav-bar .nav-item').forEach(el => el.classList.remove('active'));
-      
+
       document.getElementById(tabId).classList.add('active');
       if (event && event.currentTarget) {
         event.currentTarget.classList.add('active');
@@ -869,6 +884,41 @@
       }
     }
 
+    async function syncWalletFromSupabase() {
+      const badge = document.getElementById('backendModeBadge');
+      const idBadge = document.getElementById('testUserIdBadge');
+      if (idBadge) idBadge.innerText = testUserId.slice(0, 8);
+
+      if (!supabaseClient) {
+        if (badge) {
+          badge.innerText = "Modo Local";
+          badge.style.color = "#f59e0b";
+        }
+        return;
+      }
+
+      if (badge) {
+        badge.innerText = "Supabase Conectado";
+        badge.style.color = "#34d399";
+      }
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('wallets')
+          .select('balance_usd')
+          .eq('user_id', testUserId)
+          .maybeSingle();
+
+        if (!error && data && typeof data.balance_usd !== 'undefined') {
+          walletBalance = parseFloat(data.balance_usd);
+          localStorage.setItem('mga_wallet_usd', walletBalance.toFixed(2));
+          updateWalletUI();
+        }
+      } catch (e) {
+        console.warn("Error leyendo billetera en Supabase:", e);
+      }
+    }
+
     function updateAllCurrencyViews() {
       renderRoutesList();
       renderPassOptions();
@@ -899,12 +949,25 @@
       });
     }
 
-    function topUpWallet(amount) {
+    async function topUpWallet(amount) {
       const rate = parseFloat(document.getElementById('exchangeRate').value) || 1;
       const method = document.getElementById('topupMethod').value;
-      walletBalance += amount;
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.rpc('simulate_test_topup', {
+          p_user_id: testUserId,
+          p_amount_usd: amount
+        });
+        if (error || !data || !data.ok) {
+          alert('No se pudo acreditar la recarga en Supabase: ' + (error ? error.message : (data && data.error)));
+          return;
+        }
+        walletBalance = parseFloat(data.balance_usd);
+      } else {
+        walletBalance += amount;
+      }
+
       localStorage.setItem('mga_wallet_usd', walletBalance.toFixed(2));
-      
       const now = new Date().toLocaleString('es-VE', { hour12: true });
       passHistory.unshift({
         type: 'recarga',
@@ -915,51 +978,80 @@
       updateWalletUI();
     }
 
-    function generateTripTicket() {
+    async function generateTripTicket() {
       const select = document.getElementById('passRouteSelect');
       const tariff = passTariffs[select.value];
       const rate = parseFloat(document.getElementById('exchangeRate').value) || 1;
+      const btn = document.getElementById('btnGenerateTicket');
+      btn.disabled = true;
 
-      if (walletBalance < tariff.usd) {
-        alert('Saldo insuficiente en Mi Pase. Por favor realiza una recarga.');
-        return;
+      try {
+        let ticketCode = '';
+        let bsPaid = (tariff.usd * rate).toFixed(2);
+        let routeLabel = tariff.label;
+
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient.rpc('issue_qr_ticket', {
+            p_user_id: testUserId,
+            p_route_id: tariff.routeId,
+            p_bcv_rate: rate
+          });
+          if (error || !data || !data.ok) {
+            const codeErr = data && data.error;
+            if (codeErr === 'INSUFFICIENT_BALANCE') {
+              alert('Saldo insuficiente en Mi Pase. Por favor realiza una recarga.');
+            } else {
+              alert('Error al emitir el ticket en Supabase: ' + (error ? error.message : codeErr));
+            }
+            return;
+          }
+          ticketCode = data.ticket_code;
+          routeLabel = data.route_name || tariff.label;
+          bsPaid = parseFloat(data.amount_bs).toFixed(2);
+          walletBalance = parseFloat(data.new_balance_usd);
+        } else {
+          if (walletBalance < tariff.usd) {
+            alert('Saldo insuficiente en Mi Pase. Por favor realiza una recarga.');
+            return;
+          }
+          walletBalance -= tariff.usd;
+          ticketCode = `MGA-${Date.now().toString().slice(-6)}`;
+        }
+
+        localStorage.setItem('mga_wallet_usd', walletBalance.toFixed(2));
+        const now = new Date().toLocaleString('es-VE', { hour12: true });
+
+        issuedTickets[ticketCode] = {
+          code: ticketCode,
+          route: routeLabel,
+          usd: tariff.usd,
+          bs: bsPaid,
+          createdAt: now,
+          used: false,
+          usedAt: null
+        };
+        lastGeneratedCode = ticketCode;
+        localStorage.setItem('mga_issued_tickets', JSON.stringify(issuedTickets));
+        localStorage.setItem('mga_last_ticket_code', ticketCode);
+
+        const qrPayload = encodeURIComponent(`RUTERO MARGARITA | TICKET: ${ticketCode} | RUTA: ${routeLabel} | PAGO: $${tariff.usd.toFixed(2)} / Bs.${bsPaid} | FECHA: ${now}`);
+        document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qrPayload}`;
+        document.getElementById('ticketRouteName').innerText = routeLabel;
+        document.getElementById('ticketAmountInfo').innerText = `Pagado: $${tariff.usd.toFixed(2)} (Bs. ${bsPaid})`;
+        document.getElementById('ticketTimestamp').innerText = `Emitido: ${now}`;
+        document.getElementById('ticketCodeBadge').innerText = `Código de Boleto: ${ticketCode}`;
+        document.getElementById('qrTicketBox').classList.add('visible');
+
+        passHistory.unshift({
+          type: 'viaje',
+          title: `Pasaje: ${routeLabel} (-$${tariff.usd.toFixed(2)})`,
+          detail: `Bs. ${bsPaid} • Ticket ${ticketCode} • ${now}`
+        });
+        localStorage.setItem('mga_pass_history', JSON.stringify(passHistory.slice(0, 10)));
+        updateWalletUI();
+      } finally {
+        btn.disabled = false;
       }
-
-      walletBalance -= tariff.usd;
-      localStorage.setItem('mga_wallet_usd', walletBalance.toFixed(2));
-
-      const bsPaid = (tariff.usd * rate).toFixed(2);
-      const now = new Date().toLocaleString('es-VE', { hour12: true });
-      const ticketCode = `MGA-${Date.now().toString().slice(-6)}`;
-
-      issuedTickets[ticketCode] = {
-        code: ticketCode,
-        route: tariff.label,
-        usd: tariff.usd,
-        bs: bsPaid,
-        createdAt: now,
-        used: false,
-        usedAt: null
-      };
-      lastGeneratedCode = ticketCode;
-      localStorage.setItem('mga_issued_tickets', JSON.stringify(issuedTickets));
-      localStorage.setItem('mga_last_ticket_code', ticketCode);
-
-      const qrPayload = encodeURIComponent(`RUTERO MARGARITA | TICKET: ${ticketCode} | RUTA: ${tariff.label} | PAGO: $${tariff.usd.toFixed(2)} / Bs.${bsPaid} | FECHA: ${now}`);
-      document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qrPayload}`;
-      document.getElementById('ticketRouteName').innerText = tariff.label;
-      document.getElementById('ticketAmountInfo').innerText = `Pagado: $${tariff.usd.toFixed(2)} (Bs. ${bsPaid})`;
-      document.getElementById('ticketTimestamp').innerText = `Emitido: ${now}`;
-      document.getElementById('ticketCodeBadge').innerText = `Código de Boleto: ${ticketCode}`;
-      document.getElementById('qrTicketBox').classList.add('visible');
-
-      passHistory.unshift({
-        type: 'viaje',
-        title: `Pasaje: ${tariff.label} (-$${tariff.usd.toFixed(2)})`,
-        detail: `Bs. ${bsPaid} • Ticket ${ticketCode} • ${now}`
-      });
-      localStorage.setItem('mga_pass_history', JSON.stringify(passHistory.slice(0, 10)));
-      updateWalletUI();
     }
 
     function fillLastTicketCode() {
@@ -975,7 +1067,7 @@
       return match ? match[0].toUpperCase() : rawInput.trim().toUpperCase();
     }
 
-    function validateDriverTicket(overrideText) {
+    async function validateDriverTicket(overrideText) {
       const inputEl = document.getElementById('driverTicketInput');
       const raw = (typeof overrideText === 'string' ? overrideText : inputEl.value).trim();
       const resultBox = document.getElementById('validatorResultBox');
@@ -987,14 +1079,54 @@
       }
 
       const code = extractTicketCode(raw);
-      const ticket = issuedTickets[code];
 
-      if (!ticket) {
-        resultBox.className = 'validator-result err';
-        resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>Ticket no reconocido:</strong> ${code}. Verifica que el boleto haya sido emitido en el sistema.`;
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.rpc('validate_qr_ticket', {
+          p_ticket_code: code,
+          p_driver_id: testUserId
+        });
+
+        if (error) {
+          resultBox.className = 'validator-result err';
+          resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Error de red/base de datos: ${error.message}`;
+          return;
+        }
+
+        if (!data || !data.ok) {
+          const reason = data && data.error;
+          if (reason === 'ALREADY_USED') {
+            resultBox.className = 'validator-result err';
+            resultBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <strong>Ticket ya utilizado (${code}):</strong> Fue validado anteriormente (${data.used_at || 'registro previo'}).`;
+          } else {
+            resultBox.className = 'validator-result err';
+            resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>Ticket no válido (${code}):</strong> ${reason || 'No encontrado'}.`;
+          }
+          return;
+        }
+
+        const validatedAt = new Date().toLocaleString('es-VE', { hour12: true });
+        const amountLabel = `$${parseFloat(data.amount_usd).toFixed(2)} (Bs. ${parseFloat(data.amount_bs).toFixed(2)})`;
+        validatedLog.unshift({
+          code: data.ticket_code,
+          route: data.route_name,
+          amount: amountLabel,
+          validatedAt
+        });
+        localStorage.setItem('mga_validated_log', JSON.stringify(validatedLog.slice(0, 20)));
+
+        resultBox.className = 'validator-result ok';
+        resultBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> <strong>Pasaje Válido (${data.ticket_code}):</strong> ${data.route_name} — ${amountLabel} • Marcado como usado en Supabase.`;
+        inputEl.value = '';
+        renderValidatedLog();
         return;
       }
 
+      const ticket = issuedTickets[code];
+      if (!ticket) {
+        resultBox.className = 'validator-result err';
+        resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>Ticket no reconocido:</strong> ${code}.`;
+        return;
+      }
       if (ticket.used) {
         resultBox.className = 'validator-result err';
         resultBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <strong>Ticket ya utilizado (${code}):</strong> Fue validado el ${ticket.usedAt} para <em>${ticket.route}</em>.`;
@@ -1156,6 +1288,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       updateAllCurrencyViews();
       renderValidatedLog();
+      syncWalletFromSupabase();
       fetchBcvRate();
     });
   </script>
