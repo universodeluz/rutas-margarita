@@ -182,10 +182,10 @@
     .subline-select, .text-input {
       width: 100%;
       margin: 8px 0;
-      padding: 8px 10px;
-      border-radius: 6px;
+      padding: 10px 12px;
+      border-radius: 8px;
       border: 1px solid var(--border-light);
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       background: #0f172a;
       color: var(--text-main);
       outline: none;
@@ -230,18 +230,19 @@
       background: var(--insular-blue);
       color: white;
       border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.78rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
     }
     .btn-action:hover { background: #0369a1; }
+    .btn-action:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .reisekort-card {
       background: linear-gradient(135deg, #0284c7 0%, #0f172a 70%, #1e293b 100%);
@@ -359,6 +360,18 @@
       align-items: center; gap: 6px; margin-top: 10px;
     }
 
+    .role-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
     footer {
       background: var(--insular-dark);
       color: var(--text-muted);
@@ -382,7 +395,7 @@
       </a>
       <div onclick="switchTab('tab-pass')" style="cursor: pointer; display: flex; align-items: center; gap: 6px; background: rgba(2, 132, 199, 0.2); border: 1px solid #38bdf8; padding: 5px 12px; border-radius: 20px; font-size: 0.78rem; color: #38bdf8; font-weight: 700;">
         <i class="fa-solid fa-wallet"></i>
-        <span id="headerBalance">$10.00</span>
+        <span id="headerBalance">$0.00</span>
       </div>
     </div>
   </header>
@@ -402,7 +415,7 @@
           </div>
           <div>
             <div style="font-weight: 700; font-size: 0.95rem; color: #38bdf8;">Mi Pase Insular (Pago y Validación QR)</div>
-            <div style="font-size: 0.78rem; color: var(--text-muted);">Paga autobuses y lanchas sin efectivo • Saldo: <strong id="homeBalance" style="color: white;">$10.00</strong></div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">Cuenta verificada • Saldo: <strong id="homeBalance" style="color: white;">$0.00</strong></div>
           </div>
         </div>
         <i class="fa-solid fa-chevron-right" style="color: #38bdf8;"></i>
@@ -464,123 +477,174 @@
     </div>
 
     <div id="tab-pass" class="tab-content">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.75rem; color: var(--text-muted);">
-        <span>Estado del motor: <strong id="backendModeBadge" style="color: #38bdf8;">Verificando...</strong></span>
-        <span>ID Prueba: <code id="testUserIdBadge" style="color: #cbd5e1;"></code></span>
+      <!-- PANEL DE AUTENTICACIÓN -->
+      <div id="authGateBox" class="city-card" style="border-color: var(--insular-blue);">
+        <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 6px;">
+          <i class="fa-solid fa-shield-halved" style="color: #38bdf8;"></i> Acceso a Mi Pase Insular
+        </h3>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">
+          Inicia sesión o crea tu cuenta para gestionar tu billetera digital, emitir boletos QR o validar pasajes como conductor autorizado.
+        </p>
+
+        <div class="role-switcher" style="margin-bottom: 10px;">
+          <button id="btnAuthTabLogin" class="role-btn active" onclick="setAuthMode('login')">Iniciar Sesión</button>
+          <button id="btnAuthTabSignup" class="role-btn" onclick="setAuthMode('signup')">Crear Cuenta</button>
+        </div>
+
+        <div id="signupNameGroup" style="display: none;">
+          <input type="text" id="authFullName" class="text-input" placeholder="Nombre completo (ej. Carlos Gómez)">
+        </div>
+        <input type="email" id="authEmail" class="text-input" placeholder="Correo electrónico">
+        <input type="password" id="authPassword" class="text-input" placeholder="Contraseña (mínimo 6 caracteres)">
+
+        <button id="btnAuthSubmit" class="btn-action" style="width: 100%; padding: 12px; margin-top: 6px; background: var(--insular-green);" onclick="handleAuthSubmit()">
+          <i class="fa-solid fa-right-to-bracket"></i> Entrar a Rutero Margarita
+        </button>
+
+        <div id="authFeedbackBox" class="validator-result"></div>
       </div>
 
-      <div class="role-switcher">
-        <button id="btnRolePassenger" class="role-btn active" onclick="setPassRole('passenger')">
-          <i class="fa-solid fa-user"></i> Pasajero
-        </button>
-        <button id="btnRoleDriver" class="role-btn" onclick="setPassRole('driver')">
-          <i class="fa-solid fa-id-badge"></i> Conductor / Validador
-        </button>
-      </div>
+      <!-- PANEL AUTENTICADO -->
+      <div id="authenticatedPassSection" style="display: none;">
+        <div class="city-card" style="padding: 0.85rem 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <div style="font-size: 0.82rem; font-weight: 700; color: white;" id="userDisplayName">Usuario</div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);" id="userDisplayEmail">correo@ejemplo.com</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="userRolePill" class="role-pill">PASSENGER</span>
+            <button class="btn-action" style="background: #334155; padding: 6px 10px; font-size: 0.72rem;" onclick="handleLogout()">
+              <i class="fa-solid fa-right-from-bracket"></i> Salir
+            </button>
+          </div>
+        </div>
 
-      <div id="passengerView">
-        <div class="reisekort-card">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-            <div>
-              <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: #bae6fd; font-weight: 700;">Tarjeta Digital Insular</span>
-              <h2 style="font-size: 1.25rem; font-weight: 800; margin-top: 2px;">Mi Pase Margarita</h2>
+        <div class="role-switcher">
+          <button id="btnRolePassenger" class="role-btn active" onclick="setPassRole('passenger')">
+            <i class="fa-solid fa-user"></i> Pasajero
+          </button>
+          <button id="btnRoleDriver" class="role-btn" onclick="setPassRole('driver')">
+            <i class="fa-solid fa-id-badge"></i> Conductor / Validador
+          </button>
+        </div>
+
+        <div id="passengerView">
+          <div class="reisekort-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div>
+                <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: #bae6fd; font-weight: 700;">Tarjeta Digital Insular</span>
+                <h2 style="font-size: 1.25rem; font-weight: 800; margin-top: 2px;">Mi Pase Margarita</h2>
+              </div>
+              <i class="fa-solid fa-wifi" style="transform: rotate(90deg); color: #38bdf8; font-size: 1.3rem;"></i>
             </div>
-            <i class="fa-solid fa-wifi" style="transform: rotate(90deg); color: #38bdf8; font-size: 1.3rem;"></i>
+
+            <div style="margin: 1.25rem 0 0.75rem 0;">
+              <div style="font-size: 0.75rem; color: #cbd5e1;">Saldo Disponible (Protegido en Divisas)</div>
+              <div style="font-size: 2rem; font-weight: 800; color: white;" id="walletUsdDisplay">$0.00</div>
+              <div style="font-size: 0.85rem; color: #38bdf8; font-weight: 600;" id="walletBsDisplay">Equivalente: Bs. 0,00 (Tasa BCV)</div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 10px;">
+              <span id="cardShortId">ID: MGA-0000</span>
+              <span style="color: #34d399;"><i class="fa-solid fa-circle-check"></i> Sesión Verificada</span>
+            </div>
           </div>
 
-          <div style="margin: 1.25rem 0 0.75rem 0;">
-            <div style="font-size: 0.75rem; color: #cbd5e1;">Saldo Disponible (Protegido en Divisas)</div>
-            <div style="font-size: 2rem; font-weight: 800; color: white;" id="walletUsdDisplay">$10.00</div>
-            <div style="font-size: 0.85rem; color: #38bdf8; font-weight: 600;" id="walletBsDisplay">Equivalente: Bs. 885,00 (Tasa BCV)</div>
-          </div>
+          <div class="city-card">
+            <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"><i class="fa-solid fa-qrcode" style="color: var(--insular-blue);"></i> Pagar Pasaje y Generar Ticket QR</h3>
+            <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">Selecciona tu ruta o embarque para descontar el pasaje exacto y mostrar el código al conductor.</p>
 
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 10px;">
-            <span>ID: MGA-2026-8841</span>
-            <span style="color: #34d399;"><i class="fa-solid fa-circle-check"></i> Multimodal Activo</span>
-          </div>
-        </div>
+            <select id="passRouteSelect" class="subline-select"></select>
 
-        <div class="city-card">
-          <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"><i class="fa-solid fa-qrcode" style="color: var(--insular-blue);"></i> Pagar Pasaje y Generar Ticket QR</h3>
-          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">Selecciona tu ruta o embarque para descontar el pasaje exacto y mostrar el código al conductor.</p>
-
-          <select id="passRouteSelect" class="subline-select"></select>
-
-          <button id="btnGenerateTicket" onclick="generateTripTicket()" class="btn-action" style="width: 100%; padding: 12px; font-size: 0.9rem; background: var(--insular-green); margin-top: 6px;">
-            <i class="fa-solid fa-ticket"></i> Validar Viaje y Generar QR
-          </button>
-
-          <div id="qrTicketBox" class="qr-ticket-box">
-            <div style="font-size: 0.75rem; font-weight: 800; color: #0284c7; text-transform: uppercase;">Boleto Digital Validado</div>
-            <div id="ticketRouteName" style="font-weight: 700; font-size: 0.95rem; margin: 4px 0;"></div>
-            <img id="qrImage" src="" alt="Código QR de Pasaje" style="width: 160px; height: 160px; margin: 8px auto; display: block; border-radius: 8px;">
-            <div id="ticketAmountInfo" style="font-weight: 800; font-size: 1rem; color: #16a34a;"></div>
-            <div id="ticketTimestamp" style="font-size: 0.72rem; color: #64748b; margin-top: 4px;"></div>
-            <div id="ticketCodeBadge" style="font-size: 0.78rem; font-weight: 700; color: #0f172a; background: #e2e8f0; display: inline-block; padding: 3px 8px; border-radius: 4px; margin-top: 6px;"></div>
-          </div>
-        </div>
-
-        <div class="city-card">
-          <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"><i class="fa-solid fa-bolt" style="color: var(--insular-sun);"></i> Recargar Saldo</h3>
-          <p style="font-size: 0.78rem; color: var(--text-muted);">Simula una recarga instantánea vía Pago Móvil (Bs. a tasa BCV) o Binance Pay (USDT).</p>
-
-          <div style="margin-top: 10px;">
-            <select id="topupMethod" class="subline-select">
-              <option value="Pago Móvil (Bs. tasa BCV)">Pago Móvil Bancario (Bs. tasa BCV)</option>
-              <option value="Binance Pay (USDT)">Binance Pay (USDT)</option>
-            </select>
-          </div>
-
-          <div class="topup-grid">
-            <button class="btn-action" style="background: #334155; padding: 10px;" onclick="topUpWallet(5)">+ $5.00</button>
-            <button class="btn-action" style="background: #334155; padding: 10px;" onclick="topUpWallet(10)">+ $10.00</button>
-            <button class="btn-action" style="background: #334155; padding: 10px;" onclick="topUpWallet(20)">+ $20.00</button>
-          </div>
-        </div>
-
-        <div class="city-card">
-          <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 10px;"><i class="fa-solid fa-clock-rotate-left"></i> Últimos Movimientos</h3>
-          <div id="passHistoryList" style="font-size: 0.8rem; color: var(--text-muted);">
-            No hay movimientos registrados aún.
-          </div>
-        </div>
-      </div>
-
-      <div id="driverView" style="display: none;">
-        <div class="city-card" style="border-color: var(--insular-sun);">
-          <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 6px;">
-            <i class="fa-solid fa-camera" style="color: var(--insular-sun);"></i> Consola de Validación para Conductor
-          </h3>
-          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
-            Escanea el QR del pasajero con la cámara o pega el código del ticket (ej. <code>MGA-123456</code>) para verificar y marcar como usado.
-          </p>
-
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button id="btnToggleCamera" class="btn-action" style="background: var(--insular-blue);" onclick="toggleQrCamera()">
-              <i class="fa-solid fa-video"></i> Activar Cámara QR
+            <button id="btnGenerateTicket" onclick="generateTripTicket()" class="btn-action" style="width: 100%; padding: 12px; font-size: 0.9rem; background: var(--insular-green); margin-top: 6px;">
+              <i class="fa-solid fa-ticket"></i> Validar Viaje y Generar QR
             </button>
-            <button class="btn-action" style="background: #334155;" onclick="fillLastTicketCode()">
-              <i class="fa-solid fa-paste"></i> Usar Último Ticket Generado
-            </button>
+
+            <div id="qrTicketBox" class="qr-ticket-box">
+              <div style="font-size: 0.75rem; font-weight: 800; color: #0284c7; text-transform: uppercase;">Boleto Digital Validado</div>
+              <div id="ticketRouteName" style="font-weight: 700; font-size: 0.95rem; margin: 4px 0;"></div>
+              <img id="qrImage" src="" alt="Código QR de Pasaje" style="width: 160px; height: 160px; margin: 8px auto; display: block; border-radius: 8px;">
+              <div id="ticketAmountInfo" style="font-weight: 800; font-size: 1rem; color: #16a34a;"></div>
+              <div id="ticketTimestamp" style="font-size: 0.72rem; color: #64748b; margin-top: 4px;"></div>
+              <div id="ticketCodeBadge" style="font-size: 0.78rem; font-weight: 700; color: #0f172a; background: #e2e8f0; display: inline-block; padding: 3px 8px; border-radius: 4px; margin-top: 6px;"></div>
+            </div>
           </div>
 
-          <video id="qrVideoPreview" playsinline muted></video>
+          <div class="city-card">
+            <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"><i class="fa-solid fa-bolt" style="color: var(--insular-sun);"></i> Recargar Saldo</h3>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">Recarga de prueba vinculada a tu cuenta autenticada.</p>
 
-          <input type="text" id="driverTicketInput" class="text-input" placeholder="Código de ticket (ej. MGA-123456) o contenido QR...">
+            <div style="margin-top: 10px;">
+              <select id="topupMethod" class="subline-select">
+                <option value="Pago Móvil (Bs. tasa BCV)">Pago Móvil Bancario (Bs. tasa BCV)</option>
+                <option value="Binance Pay (USDT)">Binance Pay (USDT)</option>
+              </select>
+            </div>
 
-          <button id="btnValidateDriver" class="btn-action" style="width: 100%; padding: 11px; font-size: 0.88rem; background: var(--insular-green);" onclick="validateDriverTicket()">
-            <i class="fa-solid fa-check-double"></i> Verificar y Marcar Ticket como Usado
-          </button>
+            <div class="topup-grid">
+              <button class="btn-action" style="background: #334155; padding: 10px;" onclick="topUpWallet(5)">+ $5.00</button>
+              <button class="btn-action" style="background: #334155; padding: 10px;" onclick="topUpWallet(10)">+ $10.00</button>
+              <button class="btn-action" style="background: #334155; padding: 10px;" onclick="topUpWallet(20)">+ $20.00</button>
+            </div>
+          </div>
 
-          <div id="validatorResultBox" class="validator-result"></div>
+          <div class="city-card">
+            <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 10px;"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Boletos en la Nube</h3>
+            <div id="passHistoryList" style="font-size: 0.8rem; color: var(--text-muted);">
+              No hay boletos emitidos aún.
+            </div>
+          </div>
         </div>
 
-        <div class="city-card">
-          <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 8px;">
-            <i class="fa-solid fa-list-check"></i> Tickets Validados en Esta Sesión (<span id="validatedCount">0</span>)
-          </h3>
-          <div id="validatedTicketsLog" style="font-size: 0.8rem; color: var(--text-muted);">
-            Aún no se han validado boletos en esta jornada.
+        <div id="driverView" style="display: none;">
+          <!-- BLOQUEO SI NO TIENE ROL DE CONDUCTOR -->
+          <div id="driverLockedBox" class="city-card" style="border-color: var(--insular-red); display: none;">
+            <h3 style="font-size: 1rem; font-weight: 700; color: #fca5a5; margin-bottom: 6px;">
+              <i class="fa-solid fa-lock"></i> Acceso Restringido a Conductores Autorizados
+            </h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45;">
+              Tu cuenta actual tiene rol <strong>passenger</strong>. Para validar pasajes con esta cuenta, un administrador debe asignar el rol <code>driver</code> a tu perfil en Supabase.
+            </p>
+          </div>
+
+          <!-- CONSOLA ACTIVA SOLO PARA ROL DRIVER / OPERATOR_ADMIN / SUPERADMIN -->
+          <div id="driverUnlockedBox" style="display: none;">
+            <div class="city-card" style="border-color: var(--insular-sun);">
+              <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 6px;">
+                <i class="fa-solid fa-camera" style="color: var(--insular-sun);"></i> Consola de Validación para Conductor
+              </h3>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
+                Escanea el QR del pasajero con la cámara o pega el código del ticket (ej. <code>MGA-123456</code>) para verificar y marcar como usado.
+              </p>
+
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button id="btnToggleCamera" class="btn-action" style="background: var(--insular-blue);" onclick="toggleQrCamera()">
+                  <i class="fa-solid fa-video"></i> Activar Cámara QR
+                </button>
+                <button class="btn-action" style="background: #334155;" onclick="fillLastTicketCode()">
+                  <i class="fa-solid fa-paste"></i> Usar Último Ticket Generado
+                </button>
+              </div>
+
+              <video id="qrVideoPreview" playsinline muted></video>
+
+              <input type="text" id="driverTicketInput" class="text-input" placeholder="Código de ticket (ej. MGA-123456) o contenido QR...">
+
+              <button id="btnValidateDriver" class="btn-action" style="width: 100%; padding: 11px; font-size: 0.88rem; background: var(--insular-green);" onclick="validateDriverTicket()">
+                <i class="fa-solid fa-check-double"></i> Verificar y Marcar Ticket como Usado
+              </button>
+
+              <div id="validatorResultBox" class="validator-result"></div>
+            </div>
+
+            <div class="city-card">
+              <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 8px;">
+                <i class="fa-solid fa-list-check"></i> Tickets Validados por este Conductor (<span id="validatedCount">0</span>)
+              </h3>
+              <div id="validatedTicketsLog" style="font-size: 0.8rem; color: var(--text-muted);">
+                Aún no se han validado boletos con esta cuenta.
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -713,30 +777,18 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
-    // Prueba interna: clave publishable configurada (sin clave secreta)
     const SUPABASE_URL = "https://yfophlskgrwakzghnvaf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_2byJdkkAHt-BrrF6KUvphg_oFoNOEVf";
 
-    const isSupabaseConfigured =
-      SUPABASE_URL.startsWith("https://") &&
-      SUPABASE_ANON_KEY.length > 20;
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const supabaseClient = (isSupabaseConfigured && window.supabase)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
-    function getOrCreateTestUserId() {
-      let id = localStorage.getItem('mga_test_user_id');
-      if (!id) {
-        id = (crypto && crypto.randomUUID)
-          ? crypto.randomUUID()
-          : '10000000-1000-4000-8000-' + Math.floor(100000000000 + Math.random() * 900000000000);
-        localStorage.setItem('mga_test_user_id', id);
-      }
-      return id;
-    }
-
-    const testUserId = getOrCreateTestUserId();
+    let currentSessionUser = null;
+    let currentUserProfile = null;
+    let walletBalance = 0.00;
+    let authMode = 'login';
+    let lastGeneratedCode = '';
+    let cameraStream = null;
+    let scanInterval = null;
 
     const routesData = [
       {
@@ -807,16 +859,6 @@
       'carupano': { name: "Hidrovías: Faro de La Puntilla (Porlamar) ➔ Carúpano", coords: [[10.9576, -63.8697], [10.6667, -63.2500]] }
     };
 
-    let walletBalance = parseFloat(localStorage.getItem('mga_wallet_usd'));
-    if (isNaN(walletBalance)) walletBalance = 10.00;
-    let passHistory = JSON.parse(localStorage.getItem('mga_pass_history') || '[]');
-    let issuedTickets = JSON.parse(localStorage.getItem('mga_issued_tickets') || '{}');
-    let validatedLog = JSON.parse(localStorage.getItem('mga_validated_log') || '[]');
-    let lastGeneratedCode = localStorage.getItem('mga_last_ticket_code') || '';
-
-    let cameraStream = null;
-    let scanInterval = null;
-
     let map = L.map('map').setView([10.9971, -63.9113], 11);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
     let activePolyline = null;
@@ -835,10 +877,107 @@
         }
       }
 
-      if (tabId !== 'tab-pass') {
-        stopQrCamera();
+      if (tabId !== 'tab-pass') stopQrCamera();
+      if (tabId === 'tab-lines') setTimeout(() => map.invalidateSize(), 200);
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('btnAuthTabLogin').classList.toggle('active', !isSignup);
+      document.getElementById('btnAuthTabSignup').classList.toggle('active', isSignup);
+      document.getElementById('signupNameGroup').style.display = isSignup ? 'block' : 'none';
+      document.getElementById('btnAuthSubmit').innerHTML = isSignup
+        ? '<i class="fa-solid fa-user-plus"></i> Registrar Cuenta Nueva'
+        : '<i class="fa-solid fa-right-to-bracket"></i> Entrar a Rutero Margarita';
+      document.getElementById('authFeedbackBox').className = 'validator-result';
+    }
+
+    async function handleAuthSubmit() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const fullName = document.getElementById('authFullName').value.trim();
+      const feedback = document.getElementById('authFeedbackBox');
+      const btn = document.getElementById('btnAuthSubmit');
+
+      if (!email || password.length < 6) {
+        feedback.className = 'validator-result err';
+        feedback.innerText = 'Ingresa un correo válido y una contraseña de al menos 6 caracteres.';
+        return;
       }
-      if(tabId === 'tab-lines') setTimeout(() => map.invalidateSize(), 200);
+
+      btn.disabled = true;
+      feedback.className = 'validator-result';
+
+      try {
+        if (authMode === 'signup') {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName || email.split('@')[0] } }
+          });
+          if (error) throw error;
+          if (!data.session) {
+            feedback.className = 'validator-result ok';
+            feedback.innerText = 'Cuenta creada. Revisa tu correo para confirmar o desactiva "Confirm email" en Supabase Auth.';
+            return;
+          }
+        } else {
+          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+        }
+      } catch (err) {
+        feedback.className = 'validator-result err';
+        feedback.innerText = 'Error de acceso: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleLogout() {
+      stopQrCamera();
+      await supabaseClient.auth.signOut();
+    }
+
+    async function loadAuthenticatedUserData(user) {
+      currentSessionUser = user;
+      const authGate = document.getElementById('authGateBox');
+      const passSection = document.getElementById('authenticatedPassSection');
+
+      if (!user) {
+        currentUserProfile = null;
+        walletBalance = 0;
+        authGate.style.display = 'block';
+        passSection.style.display = 'none';
+        updateWalletUI();
+        return;
+      }
+
+      authGate.style.display = 'none';
+      passSection.style.display = 'block';
+      document.getElementById('userDisplayEmail').innerText = user.email;
+      document.getElementById('cardShortId').innerText = 'ID: MGA-' + user.id.slice(0, 6).toUpperCase();
+
+      const { data: profile } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      currentUserProfile = profile || { full_name: user.email.split('@')[0], role: 'passenger' };
+      document.getElementById('userDisplayName').innerText = currentUserProfile.full_name;
+      document.getElementById('userRolePill').innerText = currentUserProfile.role;
+
+      const { data: wallet } = await supabaseClient
+        .from('wallets')
+        .select('balance_usd')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      walletBalance = wallet ? parseFloat(wallet.balance_usd) : 0.00;
+      updateWalletUI();
+      await loadCloudTicketHistory();
+      await loadDriverValidatedLog();
     }
 
     function setPassRole(role) {
@@ -847,14 +986,23 @@
       document.getElementById('driverView').style.display = isDriver ? 'block' : 'none';
       document.getElementById('btnRolePassenger').classList.toggle('active', !isDriver);
       document.getElementById('btnRoleDriver').classList.toggle('active', isDriver);
-      if (!isDriver) stopQrCamera();
-      renderValidatedLog();
+
+      if (!isDriver) {
+        stopQrCamera();
+        return;
+      }
+
+      const userRole = currentUserProfile ? currentUserProfile.role : 'passenger';
+      const authorized = ['driver', 'operator_admin', 'superadmin'].includes(userRole);
+      document.getElementById('driverLockedBox').style.display = authorized ? 'none' : 'block';
+      document.getElementById('driverUnlockedBox').style.display = authorized ? 'block' : 'none';
+      if (authorized) loadDriverValidatedLog();
     }
 
     function quickSelectRoute(routeId) {
       switchTab('tab-lines');
       const route = routesData.find(r => r.id === routeId);
-      if(route) selectRouteOnMap(route);
+      if (route) selectRouteOnMap(route);
     }
 
     function showMaritimeRoute(key) {
@@ -862,8 +1010,8 @@
       setTimeout(() => {
         map.invalidateSize();
         const item = maritimeRoutes[key];
-        if(item) {
-          if(activePolyline) map.removeLayer(activePolyline);
+        if (item) {
+          if (activePolyline) map.removeLayer(activePolyline);
           activePolyline = L.polyline(item.coords, { color: '#f59e0b', weight: 6, dashArray: '8, 8' }).addTo(map);
           map.fitBounds(activePolyline.getBounds(), { padding: [40, 40] });
         }
@@ -874,48 +1022,13 @@
       try {
         const response = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
         const data = await response.json();
-        if(data && data.promedio) {
+        if (data && data.promedio) {
           document.getElementById('exchangeRate').value = data.promedio;
           document.getElementById('fareStatus').innerText = "En línea";
           updateAllCurrencyViews();
         }
-      } catch(e) {
-        document.getElementById('fareStatus').innerText = "Manual";
-      }
-    }
-
-    async function syncWalletFromSupabase() {
-      const badge = document.getElementById('backendModeBadge');
-      const idBadge = document.getElementById('testUserIdBadge');
-      if (idBadge) idBadge.innerText = testUserId.slice(0, 8);
-
-      if (!supabaseClient) {
-        if (badge) {
-          badge.innerText = "Modo Local";
-          badge.style.color = "#f59e0b";
-        }
-        return;
-      }
-
-      if (badge) {
-        badge.innerText = "Supabase Conectado";
-        badge.style.color = "#34d399";
-      }
-
-      try {
-        const { data, error } = await supabaseClient
-          .from('wallets')
-          .select('balance_usd')
-          .eq('user_id', testUserId)
-          .maybeSingle();
-
-        if (!error && data && typeof data.balance_usd !== 'undefined') {
-          walletBalance = parseFloat(data.balance_usd);
-          localStorage.setItem('mga_wallet_usd', walletBalance.toFixed(2));
-          updateWalletUI();
-        }
       } catch (e) {
-        console.warn("Error leyendo billetera en Supabase:", e);
+        document.getElementById('fareStatus').innerText = "Manual";
       }
     }
 
@@ -932,7 +1045,6 @@
       document.getElementById('homeBalance').innerText = `$${walletBalance.toFixed(2)}`;
       document.getElementById('walletUsdDisplay').innerText = `$${walletBalance.toFixed(2)}`;
       document.getElementById('walletBsDisplay').innerText = `Equivalente: Bs. ${bsTotal} (Tasa BCV)`;
-      renderHistory();
     }
 
     function renderPassOptions() {
@@ -950,35 +1062,20 @@
     }
 
     async function topUpWallet(amount) {
-      const rate = parseFloat(document.getElementById('exchangeRate').value) || 1;
-      const method = document.getElementById('topupMethod').value;
-
-      if (supabaseClient) {
-        const { data, error } = await supabaseClient.rpc('simulate_test_topup', {
-          p_user_id: testUserId,
-          p_amount_usd: amount
-        });
-        if (error || !data || !data.ok) {
-          alert('No se pudo acreditar la recarga en Supabase: ' + (error ? error.message : (data && data.error)));
-          return;
-        }
-        walletBalance = parseFloat(data.balance_usd);
-      } else {
-        walletBalance += amount;
-      }
-
-      localStorage.setItem('mga_wallet_usd', walletBalance.toFixed(2));
-      const now = new Date().toLocaleString('es-VE', { hour12: true });
-      passHistory.unshift({
-        type: 'recarga',
-        title: `Recarga +$${amount.toFixed(2)} (Bs. ${(amount * rate).toFixed(2)})`,
-        detail: `${method} • ${now}`
+      if (!currentSessionUser) return;
+      const { data, error } = await supabaseClient.rpc('simulate_test_topup', {
+        p_amount_usd: amount
       });
-      localStorage.setItem('mga_pass_history', JSON.stringify(passHistory.slice(0, 10)));
+      if (error || !data || !data.ok) {
+        alert('Error al recargar saldo: ' + (error ? error.message : (data && data.error)));
+        return;
+      }
+      walletBalance = parseFloat(data.balance_usd);
       updateWalletUI();
     }
 
     async function generateTripTicket() {
+      if (!currentSessionUser) return;
       const select = document.getElementById('passRouteSelect');
       const tariff = passTariffs[select.value];
       const rate = parseFloat(document.getElementById('exchangeRate').value) || 1;
@@ -986,54 +1083,27 @@
       btn.disabled = true;
 
       try {
-        let ticketCode = '';
-        let bsPaid = (tariff.usd * rate).toFixed(2);
-        let routeLabel = tariff.label;
-
-        if (supabaseClient) {
-          const { data, error } = await supabaseClient.rpc('issue_qr_ticket', {
-            p_user_id: testUserId,
-            p_route_id: tariff.routeId,
-            p_bcv_rate: rate
-          });
-          if (error || !data || !data.ok) {
-            const codeErr = data && data.error;
-            if (codeErr === 'INSUFFICIENT_BALANCE') {
-              alert('Saldo insuficiente en Mi Pase. Por favor realiza una recarga.');
-            } else {
-              alert('Error al emitir el ticket en Supabase: ' + (error ? error.message : codeErr));
-            }
-            return;
-          }
-          ticketCode = data.ticket_code;
-          routeLabel = data.route_name || tariff.label;
-          bsPaid = parseFloat(data.amount_bs).toFixed(2);
-          walletBalance = parseFloat(data.new_balance_usd);
-        } else {
-          if (walletBalance < tariff.usd) {
+        const { data, error } = await supabaseClient.rpc('issue_qr_ticket', {
+          p_route_id: tariff.routeId,
+          p_bcv_rate: rate
+        });
+        if (error || !data || !data.ok) {
+          const codeErr = data && data.error;
+          if (codeErr === 'INSUFFICIENT_BALANCE') {
             alert('Saldo insuficiente en Mi Pase. Por favor realiza una recarga.');
-            return;
+          } else {
+            alert('Error al emitir el ticket: ' + (error ? error.message : codeErr));
           }
-          walletBalance -= tariff.usd;
-          ticketCode = `MGA-${Date.now().toString().slice(-6)}`;
+          return;
         }
 
-        localStorage.setItem('mga_wallet_usd', walletBalance.toFixed(2));
-        const now = new Date().toLocaleString('es-VE', { hour12: true });
-
-        issuedTickets[ticketCode] = {
-          code: ticketCode,
-          route: routeLabel,
-          usd: tariff.usd,
-          bs: bsPaid,
-          createdAt: now,
-          used: false,
-          usedAt: null
-        };
+        const ticketCode = data.ticket_code;
+        const routeLabel = data.route_name || tariff.label;
+        const bsPaid = parseFloat(data.amount_bs).toFixed(2);
+        walletBalance = parseFloat(data.new_balance_usd);
         lastGeneratedCode = ticketCode;
-        localStorage.setItem('mga_issued_tickets', JSON.stringify(issuedTickets));
-        localStorage.setItem('mga_last_ticket_code', ticketCode);
 
+        const now = new Date().toLocaleString('es-VE', { hour12: true });
         const qrPayload = encodeURIComponent(`RUTERO MARGARITA | TICKET: ${ticketCode} | RUTA: ${routeLabel} | PAGO: $${tariff.usd.toFixed(2)} / Bs.${bsPaid} | FECHA: ${now}`);
         document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qrPayload}`;
         document.getElementById('ticketRouteName').innerText = routeLabel;
@@ -1042,21 +1112,44 @@
         document.getElementById('ticketCodeBadge').innerText = `Código de Boleto: ${ticketCode}`;
         document.getElementById('qrTicketBox').classList.add('visible');
 
-        passHistory.unshift({
-          type: 'viaje',
-          title: `Pasaje: ${routeLabel} (-$${tariff.usd.toFixed(2)})`,
-          detail: `Bs. ${bsPaid} • Ticket ${ticketCode} • ${now}`
-        });
-        localStorage.setItem('mga_pass_history', JSON.stringify(passHistory.slice(0, 10)));
         updateWalletUI();
+        await loadCloudTicketHistory();
       } finally {
         btn.disabled = false;
       }
     }
 
+    async function loadCloudTicketHistory() {
+      const container = document.getElementById('passHistoryList');
+      if (!container || !currentSessionUser) return;
+
+      const { data, error } = await supabaseClient
+        .from('tickets')
+        .select('ticket_code, route_id, amount_usd, amount_bs_at_purchase, status, created_at')
+        .eq('passenger_id', currentSessionUser.id)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (error || !data || data.length === 0) {
+        container.innerHTML = 'No hay boletos emitidos aún.';
+        return;
+      }
+
+      container.innerHTML = data.map(t => {
+        const dt = new Date(t.created_at).toLocaleString('es-VE', { hour12: true });
+        const statusColor = t.status === 'VALID' ? '#34d399' : '#94a3b8';
+        return `
+          <div style="padding: 8px 0; border-bottom: 1px solid var(--border-light);">
+            <div style="font-weight: 600; color: ${statusColor};">${t.ticket_code} (${t.status}) — -$${parseFloat(t.amount_usd).toFixed(2)}</div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Ruta: ${t.route_id} • Bs. ${parseFloat(t.amount_bs_at_purchase).toFixed(2)} • ${dt}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function fillLastTicketCode() {
       if (!lastGeneratedCode) {
-        alert('Aún no se ha generado ningún ticket en este dispositivo.');
+        alert('Aún no se ha generado ningún ticket en esta sesión.');
         return;
       }
       document.getElementById('driverTicketInput').value = lastGeneratedCode;
@@ -1079,95 +1172,67 @@
       }
 
       const code = extractTicketCode(raw);
-
-      if (supabaseClient) {
-        const { data, error } = await supabaseClient.rpc('validate_qr_ticket', {
-          p_ticket_code: code,
-          p_driver_id: testUserId
-        });
-
-        if (error) {
-          resultBox.className = 'validator-result err';
-          resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Error de red/base de datos: ${error.message}`;
-          return;
-        }
-
-        if (!data || !data.ok) {
-          const reason = data && data.error;
-          if (reason === 'ALREADY_USED') {
-            resultBox.className = 'validator-result err';
-            resultBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <strong>Ticket ya utilizado (${code}):</strong> Fue validado anteriormente (${data.used_at || 'registro previo'}).`;
-          } else {
-            resultBox.className = 'validator-result err';
-            resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>Ticket no válido (${code}):</strong> ${reason || 'No encontrado'}.`;
-          }
-          return;
-        }
-
-        const validatedAt = new Date().toLocaleString('es-VE', { hour12: true });
-        const amountLabel = `$${parseFloat(data.amount_usd).toFixed(2)} (Bs. ${parseFloat(data.amount_bs).toFixed(2)})`;
-        validatedLog.unshift({
-          code: data.ticket_code,
-          route: data.route_name,
-          amount: amountLabel,
-          validatedAt
-        });
-        localStorage.setItem('mga_validated_log', JSON.stringify(validatedLog.slice(0, 20)));
-
-        resultBox.className = 'validator-result ok';
-        resultBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> <strong>Pasaje Válido (${data.ticket_code}):</strong> ${data.route_name} — ${amountLabel} • Marcado como usado en Supabase.`;
-        inputEl.value = '';
-        renderValidatedLog();
-        return;
-      }
-
-      const ticket = issuedTickets[code];
-      if (!ticket) {
-        resultBox.className = 'validator-result err';
-        resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>Ticket no reconocido:</strong> ${code}.`;
-        return;
-      }
-      if (ticket.used) {
-        resultBox.className = 'validator-result err';
-        resultBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <strong>Ticket ya utilizado (${code}):</strong> Fue validado el ${ticket.usedAt} para <em>${ticket.route}</em>.`;
-        return;
-      }
-
-      const validatedAt = new Date().toLocaleString('es-VE', { hour12: true });
-      ticket.used = true;
-      ticket.usedAt = validatedAt;
-      localStorage.setItem('mga_issued_tickets', JSON.stringify(issuedTickets));
-
-      validatedLog.unshift({
-        code: ticket.code,
-        route: ticket.route,
-        amount: `$${ticket.usd.toFixed(2)} (Bs. ${ticket.bs})`,
-        validatedAt
+      const { data, error } = await supabaseClient.rpc('validate_qr_ticket', {
+        p_ticket_code: code
       });
-      localStorage.setItem('mga_validated_log', JSON.stringify(validatedLog.slice(0, 20)));
 
+      if (error) {
+        resultBox.className = 'validator-result err';
+        resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Error de base de datos: ${error.message}`;
+        return;
+      }
+
+      if (!data || !data.ok) {
+        const reason = data && data.error;
+        if (reason === 'ALREADY_USED') {
+          resultBox.className = 'validator-result err';
+          resultBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <strong>Ticket ya utilizado (${code}):</strong> Validado previamente (${data.used_at}).`;
+        } else if (reason === 'UNAUTHORIZED_DRIVER') {
+          resultBox.className = 'validator-result err';
+          resultBox.innerHTML = `<i class="fa-solid fa-lock"></i> Tu cuenta no tiene permisos de conductor autorizado.`;
+        } else {
+          resultBox.className = 'validator-result err';
+          resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>Ticket no válido (${code}):</strong> ${reason || 'No encontrado'}.`;
+        }
+        return;
+      }
+
+      const amountLabel = `$${parseFloat(data.amount_usd).toFixed(2)} (Bs. ${parseFloat(data.amount_bs).toFixed(2)})`;
       resultBox.className = 'validator-result ok';
-      resultBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> <strong>Pasaje Válido (${code}):</strong> ${ticket.route} — $${ticket.usd.toFixed(2)} (Bs. ${ticket.bs}) • Marcado como usado.`;
+      resultBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> <strong>Pasaje Válido (${data.ticket_code}):</strong> ${data.route_name} — ${amountLabel} • Marcado como usado.`;
       inputEl.value = '';
-      renderValidatedLog();
+      await loadDriverValidatedLog();
     }
 
-    function renderValidatedLog() {
+    async function loadDriverValidatedLog() {
       const logEl = document.getElementById('validatedTicketsLog');
       const countEl = document.getElementById('validatedCount');
-      if (!logEl || !countEl) return;
-      countEl.innerText = validatedLog.length;
-      if (validatedLog.length === 0) {
-        logEl.innerHTML = 'Aún no se han validado boletos en esta jornada.';
+      if (!logEl || !countEl || !currentSessionUser) return;
+
+      const { data, error } = await supabaseClient
+        .from('tickets')
+        .select('ticket_code, route_id, amount_usd, amount_bs_at_purchase, validated_at')
+        .eq('validated_by', currentSessionUser.id)
+        .order('validated_at', { ascending: false })
+        .limit(20);
+
+      if (error || !data || data.length === 0) {
+        countEl.innerText = '0';
+        logEl.innerHTML = 'Aún no se han validado boletos con esta cuenta.';
         return;
       }
-      logEl.innerHTML = validatedLog.map(item => `
-        <div style="padding: 8px 0; border-bottom: 1px solid var(--border-light);">
-          <div style="font-weight: 700; color: #34d399;">${item.code} • ${item.amount}</div>
-          <div style="font-size: 0.75rem; color: var(--text-main);">${item.route}</div>
-          <div style="font-size: 0.7rem; color: var(--text-muted);">Validado: ${item.validatedAt}</div>
-        </div>
-      `).join('');
+
+      countEl.innerText = data.length;
+      logEl.innerHTML = data.map(item => {
+        const dt = new Date(item.validated_at).toLocaleString('es-VE', { hour12: true });
+        return `
+          <div style="padding: 8px 0; border-bottom: 1px solid var(--border-light);">
+            <div style="font-weight: 700; color: #34d399;">${item.ticket_code} • $${parseFloat(item.amount_usd).toFixed(2)} (Bs. ${parseFloat(item.amount_bs_at_purchase).toFixed(2)})</div>
+            <div style="font-size: 0.75rem; color: var(--text-main);">Ruta: ${item.route_id}</div>
+            <div style="font-size: 0.7rem; color: var(--text-muted);">Validado: ${dt}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     async function toggleQrCamera() {
@@ -1232,21 +1297,6 @@
       }
     }
 
-    function renderHistory() {
-      const container = document.getElementById('passHistoryList');
-      if (!container) return;
-      if (passHistory.length === 0) {
-        container.innerHTML = 'No hay movimientos registrados aún.';
-        return;
-      }
-      container.innerHTML = passHistory.map(h => `
-        <div style="padding: 8px 0; border-bottom: 1px solid var(--border-light);">
-          <div style="font-weight: 600; color: ${h.type === 'recarga' ? '#34d399' : '#f8fafc'};">${h.title}</div>
-          <div style="font-size: 0.72rem; color: var(--text-muted);">${h.detail}</div>
-        </div>
-      `).join('');
-    }
-
     function renderRoutesList() {
       const container = document.getElementById('routesList');
       container.innerHTML = '';
@@ -1280,16 +1330,20 @@
     }
 
     function selectRouteOnMap(route) {
-      if(activePolyline) map.removeLayer(activePolyline);
+      if (activePolyline) map.removeLayer(activePolyline);
       activePolyline = L.polyline(route.coords, { color: '#0284c7', weight: 6 }).addTo(map);
       map.fitBounds(activePolyline.getBounds(), { padding: [30, 30] });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      loadAuthenticatedUserData(session ? session.user : null);
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
       updateAllCurrencyViews();
-      renderValidatedLog();
-      syncWalletFromSupabase();
       fetchBcvRate();
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      loadAuthenticatedUserData(session ? session.user : null);
     });
   </script>
 </body>
