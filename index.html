@@ -131,6 +131,7 @@
       border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
       font-size: 0.9rem;
+      flex-shrink: 0;
     }
 
     .bottom-nav-bar {
@@ -430,6 +431,17 @@
             <div>
               <div style="font-weight: 600; font-size: 0.9rem;">¡NUEVA! Ruta 70 (Juan Griego ➔ C.C. Bayside)</div>
               <div style="font-size: 0.75rem; color: var(--text-muted);">Marcano, Gómez, Arismendi, Maneiro y Mariño</div>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right" style="color: var(--text-muted); font-size: 0.8rem;"></i>
+        </div>
+
+        <div class="fav-item-row" onclick="quickSelectRoute('ruta-12')">
+          <div class="fav-info">
+            <div class="fav-icon" style="background: rgba(16, 185, 129, 0.2); color: var(--insular-green);"><i class="fa-solid fa-bus"></i></div>
+            <div>
+              <div style="font-weight: 600; font-size: 0.9rem;">¡NUEVA! Ruta 12 (Juan Griego ➔ Gómez ➔ Antolín)</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Conexión directa Eje Norte sin transbordos</div>
             </div>
           </div>
           <i class="fa-solid fa-chevron-right" style="color: var(--text-muted); font-size: 0.8rem;"></i>
@@ -804,6 +816,20 @@
         ]
       },
       {
+        id: "ruta-12",
+        name: "Nueva Ruta 12: Terminal Juan Griego ➔ Gómez ➔ Antolín del Campo",
+        operators: [
+          { name: "Línea Interurbana Ruta 12 (Marcano - Gómez - Antolín)", type: "Bus Interurbano", fareUsd: 1.25, schedule: "05:30 AM - 08:00 PM" }
+        ],
+        coords: [
+          [11.0818, -63.9654],
+          [11.0615, -63.9140],
+          [11.1025, -63.8820],
+          [11.1120, -63.8500],
+          [11.1438, -63.8625]
+        ]
+      },
+      {
         id: "porlamar-punta-de-piedras",
         name: "Porlamar ↔ Punta de Piedras (Terminal de Ferries)",
         operators: [
@@ -843,6 +869,7 @@
 
     const passTariffs = [
       { routeId: "ruta-70", label: "Nueva Ruta 70 (Juan Griego ➔ C.C. Bayside)", usd: 1.50 },
+      { routeId: "ruta-12", label: "Nueva Ruta 12 (Juan Griego ➔ Gómez ➔ Antolín del Campo)", usd: 1.25 },
       { routeId: "porlamar-punta-de-piedras", label: "Porlamar ↔ Punta de Piedras (Bus Margarita)", usd: 1.00 },
       { routeId: "porlamar-macanao", label: "Porlamar ↔ Península de Macanao", usd: 2.00 },
       { routeId: "antolin-corto", label: "Antolín del Campo (Ruta Corta Interna)", usd: 0.75 },
@@ -1001,8 +1028,11 @@
 
     function quickSelectRoute(routeId) {
       switchTab('tab-lines');
-      const route = routesData.find(r => r.id === routeId);
-      if (route) selectRouteOnMap(route);
+      setTimeout(() => {
+        map.invalidateSize();
+        const route = routesData.find(r => r.id === routeId);
+        if (route) selectRouteOnMap(route);
+      }, 250);
     }
 
     function showMaritimeRoute(key) {
