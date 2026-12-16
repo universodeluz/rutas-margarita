@@ -258,7 +258,7 @@
 
     .role-switcher {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 8px;
       margin-bottom: 1rem;
     }
@@ -267,9 +267,9 @@
       background: #0f172a;
       color: var(--text-muted);
       border: 1px solid var(--border-light);
-      padding: 10px;
+      padding: 10px 8px;
       border-radius: var(--radius-md);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -281,6 +281,54 @@
       background: var(--insular-blue);
       color: white;
       border-color: #38bdf8;
+    }
+
+    .payment-info-box {
+      background: #0f172a;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 8px 0;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .fare-rules-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 6px 0;
+    }
+    @media (max-width: 520px) { .fare-rules-row { grid-template-columns: 1fr; } }
+
+    .checkbox-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .benefit-notice {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      margin-top: 6px;
+      display: none;
+    }
+    .benefit-notice.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
     }
 
     .qr-ticket-box {
@@ -329,7 +377,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-top: 10px;
+      margin: 8px 0;
     }
 
     .maritime-card {
@@ -372,6 +420,17 @@
       color: #38bdf8;
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
+
+    .status-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .st-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .st-approved { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .st-rejected { background: rgba(217, 4, 41, 0.2); color: #fca5a5; }
 
     footer {
       background: var(--insular-dark);
@@ -416,7 +475,7 @@
           </div>
           <div>
             <div style="font-weight: 700; font-size: 0.95rem; color: #38bdf8;">Mi Pase Insular (Pago y Validación QR)</div>
-            <div style="font-size: 0.78rem; color: var(--text-muted);">Cuenta verificada • Saldo: <strong id="homeBalance" style="color: white;">$0.00</strong></div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">General, Estudiante y Exoneración Adulto Mayor • Saldo: <strong id="homeBalance" style="color: white;">$0.00</strong></div>
           </div>
         </div>
         <i class="fa-solid fa-chevron-right" style="color: #38bdf8;"></i>
@@ -441,7 +500,7 @@
             <div class="fav-icon" style="background: rgba(16, 185, 129, 0.2); color: var(--insular-green);"><i class="fa-solid fa-bus"></i></div>
             <div>
               <div style="font-weight: 600; font-size: 0.9rem;">¡NUEVA! Ruta 12 (Juan Griego ➔ Gómez ➔ Antolín)</div>
-              <div style="font-size: 0.75rem; color: var(--text-muted);">Conexión directa Eje Norte sin transbordos</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Horario 06:00 AM - 07:00 PM • Tramos $0.65 / $1.00 / $1.50</div>
             </div>
           </div>
           <i class="fa-solid fa-chevron-right" style="color: var(--text-muted); font-size: 0.8rem;"></i>
@@ -522,6 +581,7 @@
           <div>
             <div style="font-size: 0.82rem; font-weight: 700; color: white;" id="userDisplayName">Usuario</div>
             <div style="font-size: 0.72rem; color: var(--text-muted);" id="userDisplayEmail">correo@ejemplo.com</div>
+            <div style="margin-top: 4px; font-size: 0.7rem;" id="userBenefitBadge">Beneficio: Tarifa General</div>
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">
             <span id="userRolePill" class="role-pill">PASSENGER</span>
@@ -536,10 +596,14 @@
             <i class="fa-solid fa-user"></i> Pasajero
           </button>
           <button id="btnRoleDriver" class="role-btn" onclick="setPassRole('driver')">
-            <i class="fa-solid fa-id-badge"></i> Conductor / Validador
+            <i class="fa-solid fa-id-badge"></i> Conductor
+          </button>
+          <button id="btnRoleAdmin" class="role-btn" style="display: none;" onclick="setPassRole('admin')">
+            <i class="fa-solid fa-crown" style="color: var(--insular-sun);"></i> Admin
           </button>
         </div>
 
+        <!-- VISTA PASAJERO -->
         <div id="passengerView">
           <div class="reisekort-card">
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
@@ -563,10 +627,31 @@
           </div>
 
           <div class="city-card">
-            <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"><i class="fa-solid fa-qrcode" style="color: var(--insular-blue);"></i> Pagar Pasaje y Generar Ticket QR</h3>
-            <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">Selecciona tu ruta o embarque para descontar el pasaje exacto y mostrar el código al conductor.</p>
+            <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"><i class="fa-solid fa-qrcode" style="color: var(--insular-blue);"></i> Emitir Boleto QR</h3>
+            <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">Selecciona tu ruta y categoría autorizada. Los beneficios aplican solo si tu perfil está verificado.</p>
 
-            <select id="passRouteSelect" class="subline-select"></select>
+            <select id="passRouteSelect" class="subline-select" onchange="updateCalculatedFarePreview()"></select>
+
+            <div class="fare-rules-row">
+              <select id="fareTypeSelect" class="subline-select" style="margin: 0;" onchange="updateCalculatedFarePreview()">
+                <option value="GENERAL">Pasaje General (100%)</option>
+                <option value="SENIOR">Adulto Mayor (Mujeres ≥55 / Hombres ≥60)</option>
+                <option value="DISABILITY">Persona con Discapacidad</option>
+                <option value="STUDENT_SCHOOL">Estudiante Básica/Liceo (Lun-Vie)</option>
+                <option value="STUDENT_UNIVERSITY">Estudiante Universitario (Lun-Sáb)</option>
+              </select>
+              <label class="checkbox-pill">
+                <input type="checkbox" id="holidayCheckbox" onchange="updateCalculatedFarePreview()">
+                <span>Domingo / Feriado (+20%)</span>
+              </label>
+            </div>
+
+            <div id="benefitLegalNotice" class="benefit-notice"></div>
+
+            <div id="calculatedFareBanner" class="payment-info-box" style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+              <span style="color: var(--text-muted);">Total a descontar:</span>
+              <strong id="calculatedFareText" style="color: #34d399; font-size: 0.92rem;">$0.00 (Bs. 0.00)</strong>
+            </div>
 
             <button id="btnGenerateTicket" onclick="generateTripTicket()" class="btn-action" style="width: 100%; padding: 12px; font-size: 0.9rem; background: var(--insular-green); margin-top: 6px;">
               <i class="fa-solid fa-ticket"></i> Validar Viaje y Generar QR
@@ -582,21 +667,76 @@
             </div>
           </div>
 
-          <div class="city-card">
-            <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"><i class="fa-solid fa-bolt" style="color: var(--insular-sun);"></i> Recargar Saldo</h3>
-            <p style="font-size: 0.78rem; color: var(--text-muted);">Recarga de prueba vinculada a tu cuenta autenticada.</p>
-
-            <div style="margin-top: 10px;">
-              <select id="topupMethod" class="subline-select">
-                <option value="Pago Móvil (Bs. tasa BCV)">Pago Móvil Bancario (Bs. tasa BCV)</option>
-                <option value="Binance Pay (USDT)">Binance Pay (USDT)</option>
+          <!-- SOLICITUD DE VERIFICACIÓN DE BENEFICIO (KYC) -->
+          <div class="city-card" style="border-color: #38bdf8;">
+            <h3 style="font-size: 0.96rem; font-weight: 800; margin-bottom: 6px;">
+              <i class="fa-solid fa-id-card" style="color: #38bdf8;"></i> Solicitar Verificación de Beneficio (Adulto Mayor / Estudiante / Discapacidad)
+            </h3>
+            <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 8px;">
+              Verificación única en la app para activar exoneraciones o medio pasaje en tu QR.
+            </p>
+            <select id="kycBenefitType" class="subline-select">
+              <option value="SENIOR">Adulto Mayor (Mujer ≥55 años / Hombre ≥60 años)</option>
+              <option value="DISABILITY">Persona con Discapacidad</option>
+              <option value="STUDENT_SCHOOL">Estudiante Básica / Liceo (Lun-Vie con uniforme)</option>
+              <option value="STUDENT_UNIVERSITY">Estudiante Universitario (Lun-Sáb con carnet)</option>
+            </select>
+            <input type="text" id="kycCedula" class="text-input" placeholder="Cédula de Identidad (ej. V-5432109)">
+            <div class="fare-rules-row">
+              <select id="kycGender" class="subline-select" style="margin: 0;">
+                <option value="F">Sexo: Femenino</option>
+                <option value="M">Sexo: Masculino</option>
               </select>
+              <input type="date" id="kycBirthDate" class="text-input" style="margin: 0;">
             </div>
+            <button id="btnSubmitKyc" class="btn-action" style="width: 100%; padding: 10px; margin-top: 8px; background: var(--insular-blue);" onclick="submitBenefitRequest()">
+              <i class="fa-solid fa-user-check"></i> Enviar Datos para Verificación
+            </button>
+            <div id="kycFeedbackBox" class="validator-result"></div>
+          </div>
+
+          <!-- INFORMACIÓN LEGAL Y DENUNCIAS -->
+          <div class="city-card" style="border-color: #10b981;">
+            <h3 style="font-size: 0.95rem; font-weight: 800; color: #34d399; margin-bottom: 6px;">
+              <i class="fa-solid fa-scale-balanced"></i> Normativa de Beneficios (Gaceta N.º 43.335)
+            </h3>
+            <ul style="font-size: 0.76rem; color: var(--text-muted); padding-left: 16px; line-height: 1.5;">
+              <li><strong style="color: white;">Adulto Mayor y Discapacidad:</strong> <strong>100% Exonerado ($0.00)</strong> en rutas urbanas y <strong>50% dto.</strong> en rutas suburbanas. Presentar cédula laminada.</li>
+              <li><strong style="color: white;">Estudiantes (50% dto.):</strong> Básica/Liceo (<strong>Lunes a Viernes</strong> con uniforme); Universitarios (<strong>Lunes a Sábado</strong> con carnet vigente). No aplica domingos, feriados ni vacaciones.</li>
+              <li><strong style="color: white;">Denuncias INTT Nueva Esparta:</strong> Anota placa, número de control y ruta. Línea gratuita <a href="tel:08000468800" style="color: #38bdf8; font-weight: 700;">08000-4688-00</a> • Sede Los Robles / El Piache.</li>
+            </ul>
+          </div>
+
+          <!-- RECARGAS VERIFICADAS MÓDULO 2 -->
+          <div class="city-card" style="border-color: var(--insular-sun);">
+            <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"><i class="fa-solid fa-bolt" style="color: var(--insular-sun);"></i> Recargar Saldo (Pago Móvil / Binance Pay)</h3>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">Realiza la transferencia a los datos indicados y reporta tu número de referencia para acreditación.</p>
+
+            <select id="topupMethod" class="subline-select" onchange="updateTopupPaymentDetails()">
+              <option value="Pago Móvil (Bs. tasa BCV)">Pago Móvil Bancario (Bs. tasa BCV)</option>
+              <option value="Binance Pay (USDT)">Binance Pay (USDT)</option>
+            </select>
+
+            <div id="paymentDestinationBox" class="payment-info-box"></div>
 
             <div class="topup-grid">
-              <button class="btn-action" style="background: #334155; padding: 10px;" onclick="topUpWallet(5)">+ $5.00</button>
-              <button class="btn-action" style="background: #334155; padding: 10px;" onclick="topUpWallet(10)">+ $10.00</button>
-              <button class="btn-action" style="background: #334155; padding: 10px;" onclick="topUpWallet(20)">+ $20.00</button>
+              <button type="button" class="btn-action" style="background: #334155; padding: 8px;" onclick="setTopupPreset(5)">$5.00</button>
+              <button type="button" class="btn-action" style="background: #334155; padding: 8px;" onclick="setTopupPreset(10)">$10.00</button>
+              <button type="button" class="btn-action" style="background: #334155; padding: 8px;" onclick="setTopupPreset(20)">$20.00</button>
+            </div>
+
+            <input type="number" id="topupAmountInput" class="text-input" value="5" min="1" step="0.5" oninput="updateTopupPaymentDetails()" placeholder="Monto en USD (ej. 5.00)">
+            <input type="text" id="topupRefInput" class="text-input" placeholder="Últimos 6 dígitos de referencia o ID de orden">
+
+            <button id="btnSubmitTopup" class="btn-action" style="width: 100%; padding: 11px; margin-top: 4px; background: var(--insular-blue);" onclick="submitTopupRequest()">
+              <i class="fa-solid fa-paper-plane"></i> Reportar Pago para Acreditación
+            </button>
+
+            <div id="topupFeedbackBox" class="validator-result"></div>
+
+            <div style="margin-top: 14px; border-top: 1px solid var(--border-light); padding-top: 10px;">
+              <div style="font-size: 0.82rem; font-weight: 700; margin-bottom: 6px;">Mis Solicitudes de Recarga</div>
+              <div id="userTopupList" style="font-size: 0.78rem; color: var(--text-muted);">Sin solicitudes registradas.</div>
             </div>
           </div>
 
@@ -608,25 +748,24 @@
           </div>
         </div>
 
+        <!-- VISTA CONDUCTOR -->
         <div id="driverView" style="display: none;">
-          <!-- BLOQUEO SI NO TIENE ROL DE CONDUCTOR -->
           <div id="driverLockedBox" class="city-card" style="border-color: var(--insular-red); display: none;">
             <h3 style="font-size: 1rem; font-weight: 700; color: #fca5a5; margin-bottom: 6px;">
               <i class="fa-solid fa-lock"></i> Acceso Restringido a Conductores Autorizados
             </h3>
             <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45;">
-              Tu cuenta actual tiene rol <strong>passenger</strong>. Para validar pasajes con esta cuenta, un administrador debe asignar el rol <code>driver</code> a tu perfil en Supabase.
+              Tu cuenta actual tiene rol <strong>passenger</strong>. Solicita al administrador de la línea que habilite tu perfil como conductor.
             </p>
           </div>
 
-          <!-- CONSOLA ACTIVA SOLO PARA ROL DRIVER / OPERATOR_ADMIN / SUPERADMIN -->
           <div id="driverUnlockedBox" style="display: none;">
             <div class="city-card" style="border-color: var(--insular-sun);">
               <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 6px;">
                 <i class="fa-solid fa-camera" style="color: var(--insular-sun);"></i> Consola de Validación para Conductor
               </h3>
               <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
-                Escanea el QR del pasajero con la cámara o pega el código del ticket (ej. <code>MGA-123456</code>) para verificar y marcar como usado.
+                Escanea el QR del pasajero o pega el código del ticket (ej. <code>MGA-123456</code>).
               </p>
 
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -656,6 +795,41 @@
               <div id="validatedTicketsLog" style="font-size: 0.8rem; color: var(--text-muted);">
                 Aún no se han validado boletos con esta cuenta.
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VISTA PANEL ADMIN -->
+        <div id="adminView" style="display: none;">
+          <div class="city-card" style="border-color: var(--insular-sun);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <h3 style="font-size: 1rem; font-weight: 800; color: #fbbf24;">
+                <i class="fa-solid fa-money-check-dollar"></i> Recargas Pendientes por Verificar
+              </h3>
+              <button class="btn-action" style="padding: 5px 10px; font-size: 0.72rem;" onclick="loadAdminDashboard()">
+                <i class="fa-solid fa-rotate"></i> Actualizar
+              </button>
+            </div>
+            <div id="adminPendingTopupsList" style="font-size: 0.8rem; color: var(--text-muted);">
+              No hay recargas pendientes.
+            </div>
+          </div>
+
+          <div class="city-card" style="border-color: #38bdf8;">
+            <h3 style="font-size: 1rem; font-weight: 800; color: #38bdf8; margin-bottom: 8px;">
+              <i class="fa-solid fa-id-card"></i> Solicitudes de Beneficios Pendientes (Adulto Mayor / Estudiante)
+            </h3>
+            <div id="adminPendingBenefitsList" style="font-size: 0.8rem; color: var(--text-muted);">
+              No hay verificaciones de beneficios pendientes.
+            </div>
+          </div>
+
+          <div class="city-card">
+            <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 6px;">
+              <i class="fa-solid fa-users-gear" style="color: #38bdf8;"></i> Gestión de Conductores y Usuarios
+            </h3>
+            <div id="adminUsersList" style="font-size: 0.8rem; color: var(--text-muted);">
+              Cargando usuarios...
             </div>
           </div>
         </div>
@@ -792,6 +966,19 @@
     const SUPABASE_URL = "https://yfophlskgrwakzghnvaf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_2byJdkkAHt-BrrF6KUvphg_oFoNOEVf";
 
+    // Edita aqui tus datos reales de recepcion de recargas
+    const PAYMENT_ACCOUNTS = {
+      pagoMovil: {
+        banco: "Banco de Venezuela (0102)",
+        telefono: "0412-0000000",
+        cedula: "V-12.345.678"
+      },
+      binancePay: {
+        payId: "123456789",
+        alias: "RuteroMargarita"
+      }
+    };
+
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentSessionUser = null;
@@ -801,8 +988,22 @@
     let lastGeneratedCode = '';
     let cameraStream = null;
     let scanInterval = null;
+    let routeLookupById = {};
 
     const routesData = [
+      {
+        id: "ruta-12",
+        name: "Nueva Ruta 12: Juan Griego ➔ Gómez ➔ Antolín del Campo (06:00 AM - 07:00 PM)",
+        operators: [
+          { name: "Tramo Largo: Juan Griego – Paraguachí / Playa El Agua / Parguito / El Tirano", type: "Línea Virgen del Carmen / Coop. Antolín", fareUsd: 1.50 },
+          { name: "Tramo Medio: Juan Griego – Guayacán/Manzanillo | Guayacán – Altagracia/Paraguachí", type: "Línea Virgen del Carmen / Coop. Antolín", fareUsd: 1.00 },
+          { name: "Tramo Corto: Guayacán – Manzanillo / Pedro González", type: "Línea Virgen del Carmen / Coop. Antolín", fareUsd: 0.65 }
+        ],
+        coords: [
+          [11.0818, -63.9654], [11.0615, -63.9140], [11.1025, -63.8820],
+          [11.1120, -63.8500], [11.1438, -63.8625], [11.1610, -63.8820]
+        ]
+      },
       {
         id: "ruta-70",
         name: "Nueva Ruta 70: Terminal Juan Griego ➔ C.C. Bayside",
@@ -813,20 +1014,6 @@
           [11.0818, -63.9654], [11.1200, -63.9300], [11.0500, -63.8900],
           [11.0100, -63.8600], [10.9900, -63.8300], [10.9700, -63.8200],
           [10.9576, -63.8100], [10.9400, -63.8250], [10.9300, -63.8350], [10.9576, -63.8697]
-        ]
-      },
-      {
-        id: "ruta-12",
-        name: "Nueva Ruta 12: Terminal Juan Griego ➔ Gómez ➔ Antolín del Campo",
-        operators: [
-          { name: "Línea Interurbana Ruta 12 (Marcano - Gómez - Antolín)", type: "Bus Interurbano", fareUsd: 1.25, schedule: "05:30 AM - 08:00 PM" }
-        ],
-        coords: [
-          [11.0818, -63.9654],
-          [11.0615, -63.9140],
-          [11.1025, -63.8820],
-          [11.1120, -63.8500],
-          [11.1438, -63.8625]
         ]
       },
       {
@@ -868,13 +1055,15 @@
     ];
 
     const passTariffs = [
-      { routeId: "ruta-70", label: "Nueva Ruta 70 (Juan Griego ➔ C.C. Bayside)", usd: 1.50 },
-      { routeId: "ruta-12", label: "Nueva Ruta 12 (Juan Griego ➔ Gómez ➔ Antolín del Campo)", usd: 1.25 },
-      { routeId: "porlamar-punta-de-piedras", label: "Porlamar ↔ Punta de Piedras (Bus Margarita)", usd: 1.00 },
-      { routeId: "porlamar-macanao", label: "Porlamar ↔ Península de Macanao", usd: 2.00 },
-      { routeId: "antolin-corto", label: "Antolín del Campo (Ruta Corta Interna)", usd: 0.75 },
-      { routeId: "porlamar-juangriego", label: "Porlamar ↔ Juangriego", usd: 1.00 },
-      { routeId: "coche-isleta", label: "Lancha Terminal La Isleta ➔ Isla de Coche", usd: 4.00 }
+      { routeKey: "Ruta 12 (Tramo Largo): Juan Griego ➔ Paraguachí / Playa El Agua / Parguito / El Tirano", label: "Ruta 12 (Largo): Juan Griego ➔ Paraguachí / Playa El Agua / Parguito", usd: 1.50, scope: "SUBURBAN", studentNote: "Sujeto a cupo: 1 estudiante por unidad (Ruta 12)." },
+      { routeKey: "Ruta 12 (Tramo Medio): Juan Griego – Guayacán/Manzanillo | Guayacán – Altagracia/Paraguachí", label: "Ruta 12 (Medio): Juan Griego–Guayacán/Manzanillo | Guayacán–Paraguachí", usd: 1.00, scope: "SUBURBAN", studentNote: "Sujeto a cupo: 1 estudiante por unidad (Ruta 12)." },
+      { routeKey: "Ruta 12 (Tramo Corto): Guayacán – Manzanillo / Pedro González", label: "Ruta 12 (Corto): Guayacán – Manzanillo / Pedro González", usd: 0.65, scope: "SUBURBAN", studentNote: "Sujeto a cupo: 1 estudiante por unidad (Ruta 12)." },
+      { routeKey: "ruta-70", label: "Nueva Ruta 70 (Juan Griego ➔ C.C. Bayside)", usd: 1.50, scope: "SUBURBAN" },
+      { routeKey: "porlamar-punta-de-piedras", label: "Porlamar ↔ Punta de Piedras (Bus Margarita)", usd: 1.00, scope: "SUBURBAN" },
+      { routeKey: "porlamar-macanao", label: "Porlamar ↔ Península de Macanao", usd: 2.00, scope: "SUBURBAN" },
+      { routeKey: "antolin-corto", label: "Antolín del Campo (Ruta Corta Urbana)", usd: 0.75, scope: "URBAN" },
+      { routeKey: "porlamar-juangriego", label: "Porlamar ↔ Juangriego", usd: 1.00, scope: "SUBURBAN" },
+      { routeKey: "coche-isleta", label: "Lancha Terminal La Isleta ➔ Isla de Coche", usd: 4.00, scope: "MARITIME" }
     ];
 
     const maritimeRoutes = {
@@ -966,6 +1155,14 @@
       await supabaseClient.auth.signOut();
     }
 
+    async function loadRouteCatalogMap() {
+      const { data } = await supabaseClient.from('routes').select('id, name');
+      if (data) {
+        routeLookupById = {};
+        data.forEach(r => { routeLookupById[r.id] = r.name; });
+      }
+    }
+
     async function loadAuthenticatedUserData(user) {
       currentSessionUser = user;
       const authGate = document.getElementById('authGateBox');
@@ -985,15 +1182,32 @@
       document.getElementById('userDisplayEmail').innerText = user.email;
       document.getElementById('cardShortId').innerText = 'ID: MGA-' + user.id.slice(0, 6).toUpperCase();
 
+      await loadRouteCatalogMap();
+
       const { data: profile } = await supabaseClient
         .from('profiles')
         .select('*')
         .eq('id', user.id)
         .maybeSingle();
 
-      currentUserProfile = profile || { full_name: user.email.split('@')[0], role: 'passenger' };
+      currentUserProfile = profile || { full_name: user.email.split('@')[0], role: 'passenger', benefit_type: 'NONE', benefit_status: 'NONE' };
       document.getElementById('userDisplayName').innerText = currentUserProfile.full_name;
       document.getElementById('userRolePill').innerText = currentUserProfile.role;
+
+      const badgeEl = document.getElementById('userBenefitBadge');
+      if (badgeEl) {
+        if (currentUserProfile.benefit_status === 'VERIFIED') {
+          const exp = currentUserProfile.benefit_expires_at ? ` • Vence: ${currentUserProfile.benefit_expires_at}` : ' • Permanente';
+          badgeEl.innerHTML = `<span style="color: #34d399; font-weight: 700;"><i class="fa-solid fa-circle-check"></i> ${currentUserProfile.benefit_type} VERIFICADO</span>${exp}`;
+        } else if (currentUserProfile.benefit_status === 'PENDING') {
+          badgeEl.innerHTML = `<span style="color: #fbbf24; font-weight: 700;"><i class="fa-solid fa-clock"></i> ${currentUserProfile.benefit_type} en revisión</span>`;
+        } else {
+          badgeEl.innerHTML = `<span style="color: var(--text-muted);">Beneficio: Tarifa General</span>`;
+        }
+      }
+
+      const isAdmin = ['superadmin', 'operator_admin'].includes(currentUserProfile.role);
+      document.getElementById('btnRoleAdmin').style.display = isAdmin ? 'flex' : 'none';
 
       const { data: wallet } = await supabaseClient
         .from('wallets')
@@ -1003,27 +1217,73 @@
 
       walletBalance = wallet ? parseFloat(wallet.balance_usd) : 0.00;
       updateWalletUI();
+      updateTopupPaymentDetails();
+      updateCalculatedFarePreview();
+      await loadUserTopupRequests();
       await loadCloudTicketHistory();
       await loadDriverValidatedLog();
+      if (isAdmin) await loadAdminDashboard();
+    }
+
+    async function submitBenefitRequest() {
+      if (!currentSessionUser) return;
+      const benefitType = document.getElementById('kycBenefitType').value;
+      const cedula = document.getElementById('kycCedula').value.trim();
+      const gender = document.getElementById('kycGender').value;
+      const birthDate = document.getElementById('kycBirthDate').value || null;
+      const feedback = document.getElementById('kycFeedbackBox');
+      const btn = document.getElementById('btnSubmitKyc');
+
+      btn.disabled = true;
+      feedback.className = 'validator-result';
+      try {
+        const { data, error } = await supabaseClient.rpc('submit_benefit_request', {
+          p_cedula: cedula,
+          p_gender: gender,
+          p_birth_date: birthDate,
+          p_benefit_type: benefitType
+        });
+
+        if (error || !data || !data.ok) {
+          const code = data && data.error;
+          const mapErr = {
+            INVALID_CEDULA: 'Ingresa un número de cédula válido.',
+            BIRTH_DATE_REQUIRED: 'Para Adulto Mayor debes indicar la fecha de nacimiento.',
+            AGE_NOT_ELIGIBLE: 'La edad ingresada no cumple el mínimo legal (Mujeres ≥55 / Hombres ≥60).'
+          };
+          feedback.className = 'validator-result err';
+          feedback.innerText = mapErr[code] || ('Error: ' + (error ? error.message : code));
+          return;
+        }
+
+        feedback.className = 'validator-result ok';
+        feedback.innerText = 'Solicitud enviada. Un administrador verificará tus datos para activar el beneficio en tu QR.';
+        await loadAuthenticatedUserData(currentSessionUser);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function setPassRole(role) {
-      const isDriver = role === 'driver';
-      document.getElementById('passengerView').style.display = isDriver ? 'none' : 'block';
-      document.getElementById('driverView').style.display = isDriver ? 'block' : 'none';
-      document.getElementById('btnRolePassenger').classList.toggle('active', !isDriver);
-      document.getElementById('btnRoleDriver').classList.toggle('active', isDriver);
+      document.getElementById('passengerView').style.display = role === 'passenger' ? 'block' : 'none';
+      document.getElementById('driverView').style.display = role === 'driver' ? 'block' : 'none';
+      document.getElementById('adminView').style.display = role === 'admin' ? 'block' : 'none';
 
-      if (!isDriver) {
-        stopQrCamera();
-        return;
+      document.getElementById('btnRolePassenger').classList.toggle('active', role === 'passenger');
+      document.getElementById('btnRoleDriver').classList.toggle('active', role === 'driver');
+      document.getElementById('btnRoleAdmin').classList.toggle('active', role === 'admin');
+
+      if (role !== 'driver') stopQrCamera();
+
+      if (role === 'driver') {
+        const userRole = currentUserProfile ? currentUserProfile.role : 'passenger';
+        const authorized = ['driver', 'operator_admin', 'superadmin'].includes(userRole);
+        document.getElementById('driverLockedBox').style.display = authorized ? 'none' : 'block';
+        document.getElementById('driverUnlockedBox').style.display = authorized ? 'block' : 'none';
+        if (authorized) loadDriverValidatedLog();
+      } else if (role === 'admin') {
+        loadAdminDashboard();
       }
-
-      const userRole = currentUserProfile ? currentUserProfile.role : 'passenger';
-      const authorized = ['driver', 'operator_admin', 'superadmin'].includes(userRole);
-      document.getElementById('driverLockedBox').style.display = authorized ? 'none' : 'block';
-      document.getElementById('driverUnlockedBox').style.display = authorized ? 'block' : 'none';
-      if (authorized) loadDriverValidatedLog();
     }
 
     function quickSelectRoute(routeId) {
@@ -1066,6 +1326,8 @@
       renderRoutesList();
       renderPassOptions();
       updateWalletUI();
+      updateTopupPaymentDetails();
+      updateCalculatedFarePreview();
     }
 
     function updateWalletUI() {
@@ -1080,28 +1342,327 @@
     function renderPassOptions() {
       const select = document.getElementById('passRouteSelect');
       if (!select) return;
+      const currentIdx = select.value || 0;
       const rate = parseFloat(document.getElementById('exchangeRate').value) || 1;
       select.innerHTML = '';
       passTariffs.forEach((item, idx) => {
         const bs = (item.usd * rate).toFixed(2);
+        const scopeLabel = item.scope === 'URBAN' ? 'Urbana' : (item.scope === 'MARITIME' ? 'Marítima' : 'Suburbana');
         const opt = document.createElement('option');
         opt.value = idx;
-        opt.textContent = `${item.label} — $${item.usd.toFixed(2)} (Bs. ${bs})`;
+        opt.textContent = `[${scopeLabel}] ${item.label} — $${item.usd.toFixed(2)} (Bs. ${bs})`;
         select.appendChild(opt);
       });
+      if (passTariffs[currentIdx]) select.value = currentIdx;
+      updateCalculatedFarePreview();
     }
 
-    async function topUpWallet(amount) {
+    function getComputedFareUsd(tariff) {
+      const fareType = document.getElementById('fareTypeSelect') ? document.getElementById('fareTypeSelect').value : 'GENERAL';
+      const isHoliday = document.getElementById('holidayCheckbox') ? document.getElementById('holidayCheckbox').checked : false;
+      let usd = tariff.usd;
+
+      if (isHoliday) usd = Math.round(usd * 1.20 * 100) / 100;
+
+      if (fareType === 'SENIOR' || fareType === 'DISABILITY') {
+        if (tariff.scope === 'URBAN') usd = 0.00;
+        else if (tariff.scope === 'SUBURBAN') usd = Math.round(usd * 0.50 * 100) / 100;
+      } else if (fareType === 'STUDENT_SCHOOL' || fareType === 'STUDENT_UNIVERSITY') {
+        if (tariff.scope !== 'MARITIME' && !isHoliday) {
+          usd = Math.round(usd * 0.50 * 100) / 100;
+        }
+      }
+      return usd;
+    }
+
+    function updateCalculatedFarePreview() {
+      const select = document.getElementById('passRouteSelect');
+      const textEl = document.getElementById('calculatedFareText');
+      const noticeEl = document.getElementById('benefitLegalNotice');
+      const fareTypeEl = document.getElementById('fareTypeSelect');
+      const isHoliday = document.getElementById('holidayCheckbox') ? document.getElementById('holidayCheckbox').checked : false;
+      if (!select || !textEl || !passTariffs[select.value]) return;
+
+      const tariff = passTariffs[select.value];
+      const fareType = fareTypeEl ? fareTypeEl.value : 'GENERAL';
+      const finalUsd = getComputedFareUsd(tariff);
+      const rate = parseFloat(document.getElementById('exchangeRate').value) || 1;
+      const finalBs = (finalUsd * rate).toFixed(2);
+
+      textEl.innerText = finalUsd === 0
+        ? `EXONERADO — $0.00 (Bs. 0.00)`
+        : `$${finalUsd.toFixed(2)} (Bs. ${finalBs})`;
+
+      if (noticeEl) {
+        noticeEl.className = 'benefit-notice';
+        if (fareType === 'SENIOR' || fareType === 'DISABILITY') {
+          noticeEl.style.display = 'block';
+          if (tariff.scope === 'URBAN') {
+            noticeEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> <strong>Exoneración 100% (Gaceta N.º 43.335):</strong> Ruta urbana gratuita ($0.00). Requiere perfil verificado.`;
+          } else if (tariff.scope === 'SUBURBAN') {
+            noticeEl.innerHTML = `<i class="fa-solid fa-circle-info"></i> <strong>Ruta Suburbana:</strong> Se aplica <strong>50% de descuento</strong>. Requiere perfil verificado.`;
+          } else {
+            noticeEl.classList.add('warn');
+            noticeEl.innerHTML = `<i class="fa-solid fa-anchor"></i> <strong>Ruta Marítima:</strong> Rige tarifa regular de la naviera.`;
+          }
+        } else if (fareType === 'STUDENT_SCHOOL' || fareType === 'STUDENT_UNIVERSITY') {
+          noticeEl.style.display = 'block';
+          const isSchool = fareType === 'STUDENT_SCHOOL';
+          const dow = new Date().getDay();
+          const noteTxt = tariff.studentNote ? ` • <strong>${tariff.studentNote}</strong>` : '';
+          if (tariff.scope === 'MARITIME') {
+            noticeEl.classList.add('warn');
+            noticeEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> El descuento estudiantil no aplica en rutas marítimas.`;
+          } else if (isHoliday || dow === 0) {
+            noticeEl.classList.add('warn');
+            noticeEl.innerHTML = `<i class="fa-solid fa-ban"></i> <strong>No habilitado hoy:</strong> El beneficio estudiantil no aplica domingos ni feriados.`;
+          } else if (isSchool && dow === 6) {
+            noticeEl.classList.add('warn');
+            noticeEl.innerHTML = `<i class="fa-solid fa-ban"></i> <strong>Solo Lunes a Viernes:</strong> Los estudiantes de básica/liceo no tienen descuento los sábados.`;
+          } else {
+            noticeEl.innerHTML = `<i class="fa-solid fa-graduation-cap"></i> <strong>Medio Pasaje (50%):</strong> ${isSchool ? 'Verificar uniforme escolar (Lun-Vie).' : 'Verificar carnet vigente (Lun-Sáb).'}${noteTxt}`;
+          }
+        } else {
+          noticeEl.style.display = 'none';
+        }
+      }
+    }
+
+    function setTopupPreset(val) {
+      document.getElementById('topupAmountInput').value = val;
+      updateTopupPaymentDetails();
+    }
+
+    function updateTopupPaymentDetails() {
+      const methodEl = document.getElementById('topupMethod');
+      const box = document.getElementById('paymentDestinationBox');
+      if (!methodEl || !box) return;
+
+      const method = methodEl.value;
+      const usd = parseFloat(document.getElementById('topupAmountInput').value) || 0;
+      const rate = parseFloat(document.getElementById('exchangeRate').value) || 1;
+      const bs = (usd * rate).toFixed(2);
+
+      if (method.includes('Pago Móvil')) {
+        box.innerHTML = `
+          <div style="color: #38bdf8; font-weight: 700;">Datos Pago Móvil:</div>
+          <div>Banco: <strong>${PAYMENT_ACCOUNTS.pagoMovil.banco}</strong></div>
+          <div>Teléfono: <strong>${PAYMENT_ACCOUNTS.pagoMovil.telefono}</strong> • C.I.: <strong>${PAYMENT_ACCOUNTS.pagoMovil.cedula}</strong></div>
+          <div style="margin-top: 4px; color: #34d399; font-weight: 700;">Monto exacto a transferir: Bs. ${bs}</div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div style="color: #fbbf24; font-weight: 700;">Datos Binance Pay:</div>
+          <div>Binance Pay ID: <strong>${PAYMENT_ACCOUNTS.binancePay.payId}</strong> (${PAYMENT_ACCOUNTS.binancePay.alias})</div>
+          <div style="margin-top: 4px; color: #34d399; font-weight: 700;">Monto exacto a enviar: ${usd.toFixed(2)} USDT</div>
+        `;
+      }
+    }
+
+    async function submitTopupRequest() {
       if (!currentSessionUser) return;
-      const { data, error } = await supabaseClient.rpc('simulate_test_topup', {
-        p_amount_usd: amount
-      });
-      if (error || !data || !data.ok) {
-        alert('Error al recargar saldo: ' + (error ? error.message : (data && data.error)));
+      const method = document.getElementById('topupMethod').value;
+      const amountUsd = parseFloat(document.getElementById('topupAmountInput').value);
+      const ref = document.getElementById('topupRefInput').value.trim();
+      const rate = parseFloat(document.getElementById('exchangeRate').value) || 1;
+      const feedback = document.getElementById('topupFeedbackBox');
+      const btn = document.getElementById('btnSubmitTopup');
+
+      if (!amountUsd || amountUsd < 1) {
+        feedback.className = 'validator-result err';
+        feedback.innerText = 'Ingresa un monto válido (mínimo $1.00).';
         return;
       }
-      walletBalance = parseFloat(data.balance_usd);
-      updateWalletUI();
+      if (ref.length < 4) {
+        feedback.className = 'validator-result err';
+        feedback.innerText = 'Ingresa al menos los últimos 4 a 6 dígitos de tu referencia.';
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const { data, error } = await supabaseClient.rpc('submit_topup_request', {
+          p_method: method,
+          p_amount_usd: amountUsd,
+          p_bcv_rate: rate,
+          p_reference: ref
+        });
+
+        if (error || !data || !data.ok) {
+          const errCode = data && data.error;
+          feedback.className = 'validator-result err';
+          feedback.innerText = errCode === 'DUPLICATE_REFERENCE'
+            ? 'Esa referencia ya fue registrada anteriormente.'
+            : 'No se pudo enviar el reporte: ' + (error ? error.message : errCode);
+          return;
+        }
+
+        document.getElementById('topupRefInput').value = '';
+        feedback.className = 'validator-result ok';
+        feedback.innerText = 'Reporte enviado. Tu saldo se acreditará en cuanto el administrador verifique la referencia.';
+        await loadUserTopupRequests();
+        if (currentUserProfile && ['superadmin', 'operator_admin'].includes(currentUserProfile.role)) {
+          await loadAdminDashboard();
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadUserTopupRequests() {
+      const listEl = document.getElementById('userTopupList');
+      if (!listEl || !currentSessionUser) return;
+
+      const { data, error } = await supabaseClient
+        .from('topup_requests')
+        .select('*')
+        .eq('user_id', currentSessionUser.id)
+        .order('created_at', { ascending: false })
+        .limit(8);
+
+      if (error || !data || data.length === 0) {
+        listEl.innerHTML = 'Sin solicitudes registradas.';
+        return;
+      }
+
+      listEl.innerHTML = data.map(r => {
+        const cls = r.status === 'APPROVED' ? 'st-approved' : (r.status === 'REJECTED' ? 'st-rejected' : 'st-pending');
+        const label = r.status === 'APPROVED' ? 'Acreditado' : (r.status === 'REJECTED' ? 'Rechazado' : 'En revisión');
+        return `
+          <div style="padding: 7px 0; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="color: white; font-weight: 600;">+$${parseFloat(r.amount_usd).toFixed(2)} • Ref: ${r.reference_code}</div>
+              <div style="font-size: 0.7rem;">${r.method} (Bs. ${parseFloat(r.amount_bs).toFixed(2)})</div>
+            </div>
+            <span class="status-badge ${cls}">${label}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadAdminDashboard() {
+      const pendingEl = document.getElementById('adminPendingTopupsList');
+      const benefitsEl = document.getElementById('adminPendingBenefitsList');
+      const usersEl = document.getElementById('adminUsersList');
+      if (!pendingEl || !benefitsEl || !usersEl) return;
+
+      const { data: topups } = await supabaseClient
+        .from('topup_requests')
+        .select('*, profiles!topup_requests_user_id_fkey(full_name)')
+        .eq('status', 'PENDING')
+        .order('created_at', { ascending: true });
+
+      if (!topups || topups.length === 0) {
+        pendingEl.innerHTML = 'No hay recargas pendientes por aprobar.';
+      } else {
+        pendingEl.innerHTML = topups.map(t => {
+          const userName = t.profiles ? t.profiles.full_name : t.user_id.slice(0, 8);
+          return `
+            <div style="padding: 10px 0; border-bottom: 1px solid var(--border-light);">
+              <div style="color: white; font-weight: 700;">${userName} — +$${parseFloat(t.amount_usd).toFixed(2)} (Bs. ${parseFloat(t.amount_bs).toFixed(2)})</div>
+              <div style="font-size: 0.74rem; margin: 2px 0 6px 0;">${t.method} • Ref: <strong style="color: #38bdf8;">${t.reference_code}</strong></div>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn-action" style="background: var(--insular-green); padding: 5px 10px; font-size: 0.74rem;" onclick="handleReviewTopup('${t.id}', 'APPROVE')">
+                  <i class="fa-solid fa-check"></i> Aprobar
+                </button>
+                <button class="btn-action" style="background: var(--insular-red); padding: 5px 10px; font-size: 0.74rem;" onclick="handleReviewTopup('${t.id}', 'REJECT')">
+                  <i class="fa-solid fa-xmark"></i> Rechazar
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const { data: profiles } = await supabaseClient
+        .from('profiles')
+        .select('id, full_name, role, cedula, gender, birth_date, benefit_type, benefit_status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(40);
+
+      const pendingBenefits = (profiles || []).filter(p => p.benefit_status === 'PENDING');
+      if (pendingBenefits.length === 0) {
+        benefitsEl.innerHTML = 'No hay verificaciones de beneficios pendientes.';
+      } else {
+        benefitsEl.innerHTML = pendingBenefits.map(p => `
+          <div style="padding: 10px 0; border-bottom: 1px solid var(--border-light);">
+            <div style="color: white; font-weight: 700;">${p.full_name || 'Sin nombre'} — ${p.benefit_type}</div>
+            <div style="font-size: 0.74rem; margin: 2px 0 6px 0;">Cédula: <strong style="color: #38bdf8;">${p.cedula || 'N/A'}</strong> • Sexo: ${p.gender || '-'} • Nac: ${p.birth_date || '-'}</div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn-action" style="background: var(--insular-green); padding: 5px 10px; font-size: 0.74rem;" onclick="handleReviewBenefit('${p.id}', 'APPROVE')">
+                <i class="fa-solid fa-check"></i> Aprobar Beneficio
+              </button>
+              <button class="btn-action" style="background: var(--insular-red); padding: 5px 10px; font-size: 0.74rem;" onclick="handleReviewBenefit('${p.id}', 'REJECT')">
+                <i class="fa-solid fa-xmark"></i> Rechazar
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (!profiles || profiles.length === 0) {
+        usersEl.innerHTML = 'No se encontraron usuarios.';
+      } else {
+        usersEl.innerHTML = profiles.map(p => {
+          const isDriver = p.role === 'driver';
+          const isSuper = p.role === 'superadmin';
+          let actionHtml = '';
+          if (!isSuper) {
+            actionHtml = isDriver
+              ? `<button class="btn-action" style="background: #475569; padding: 4px 9px; font-size: 0.72rem;" onclick="handleChangeUserRole('${p.id}', 'passenger')">Pasar a Pasajero</button>`
+              : `<button class="btn-action" style="background: var(--insular-blue); padding: 4px 9px; font-size: 0.72rem;" onclick="handleChangeUserRole('${p.id}', 'driver')">Hacer Conductor</button>`;
+          }
+          return `
+            <div style="padding: 8px 0; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <div>
+                <div style="color: white; font-weight: 600;">${p.full_name || 'Sin nombre'}</div>
+                <span class="role-pill">${p.role}</span>
+              </div>
+              ${actionHtml}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function handleReviewBenefit(targetId, action) {
+      const { data, error } = await supabaseClient.rpc('admin_review_benefit', {
+        p_target_user_id: targetId,
+        p_action: action,
+        p_expires_months: 6
+      });
+      if (error || !data || !data.ok) {
+        alert('Error al procesar beneficio: ' + (error ? error.message : (data && data.error)));
+        return;
+      }
+      await loadAdminDashboard();
+      if (targetId === currentSessionUser.id) {
+        await loadAuthenticatedUserData(currentSessionUser);
+      }
+    }
+
+    async function handleReviewTopup(requestId, action) {
+      const { data, error } = await supabaseClient.rpc('review_topup_request', {
+        p_request_id: requestId,
+        p_action: action
+      });
+      if (error || !data || !data.ok) {
+        alert('Error al procesar solicitud: ' + (error ? error.message : (data && data.error)));
+        return;
+      }
+      await loadAuthenticatedUserData(currentSessionUser);
+    }
+
+    async function handleChangeUserRole(targetId, newRole) {
+      const { data, error } = await supabaseClient.rpc('admin_set_user_role', {
+        p_target_user_id: targetId,
+        p_new_role: newRole
+      });
+      if (error || !data || !data.ok) {
+        alert('Error al cambiar rol: ' + (error ? error.message : (data && data.error)));
+        return;
+      }
+      await loadAdminDashboard();
     }
 
     async function generateTripTicket() {
@@ -1109,35 +1670,52 @@
       const select = document.getElementById('passRouteSelect');
       const tariff = passTariffs[select.value];
       const rate = parseFloat(document.getElementById('exchangeRate').value) || 1;
+      const fareType = document.getElementById('fareTypeSelect').value;
+      const isHoliday = document.getElementById('holidayCheckbox').checked;
       const btn = document.getElementById('btnGenerateTicket');
       btn.disabled = true;
 
       try {
         const { data, error } = await supabaseClient.rpc('issue_qr_ticket', {
-          p_route_id: tariff.routeId,
-          p_bcv_rate: rate
+          p_route_id: tariff.routeKey,
+          p_bcv_rate: rate,
+          p_fare_type: fareType,
+          p_is_holiday: isHoliday
         });
         if (error || !data || !data.ok) {
           const codeErr = data && data.error;
-          if (codeErr === 'INSUFFICIENT_BALANCE') {
-            alert('Saldo insuficiente en Mi Pase. Por favor realiza una recarga.');
-          } else {
-            alert('Error al emitir el ticket: ' + (error ? error.message : codeErr));
-          }
+          const errMsgs = {
+            INSUFFICIENT_BALANCE: 'Saldo insuficiente en Mi Pase. Por favor realiza una recarga.',
+            BENEFIT_NOT_VERIFIED: 'Tu cuenta aún no tiene este beneficio verificado. Envíalo en la tarjeta "Solicitar Verificación de Beneficio".',
+            BENEFIT_EXPIRED: 'Tu verificación estudiantil venció. Solicita la renovación.',
+            STUDENT_NOT_ALLOWED_ROUTE: 'El descuento estudiantil no aplica en esta ruta.',
+            STUDENT_BLOCKED_HOLIDAY: 'El beneficio estudiantil no aplica domingos ni feriados.',
+            SCHOOL_WEEKDAYS_ONLY: 'Los estudiantes de básica/liceo solo tienen descuento de lunes a viernes.',
+            STUDENT_DAILY_LIMIT: 'Alcanzaste el límite diario de 4 boletos estudiantiles.'
+          };
+          alert(errMsgs[codeErr] || ('Error al emitir el ticket: ' + (error ? error.message : codeErr)));
           return;
         }
 
         const ticketCode = data.ticket_code;
         const routeLabel = data.route_name || tariff.label;
+        const paidNum = parseFloat(data.amount_usd !== undefined ? data.amount_usd : getComputedFareUsd(tariff));
+        const paidUsd = paidNum.toFixed(2);
         const bsPaid = parseFloat(data.amount_bs).toFixed(2);
         walletBalance = parseFloat(data.new_balance_usd);
         lastGeneratedCode = ticketCode;
 
+        const cedInfo = data.passenger_cedula ? ` | CI: ${data.passenger_cedula}` : '';
+        const tag = data.applied_tag && data.applied_tag !== 'GENERAL' ? ` [${data.applied_tag}]` : '';
+        const holTag = (isHoliday || data.holiday_surcharge) ? ' [DOM/FERIADO]' : '';
+
         const now = new Date().toLocaleString('es-VE', { hour12: true });
-        const qrPayload = encodeURIComponent(`RUTERO MARGARITA | TICKET: ${ticketCode} | RUTA: ${routeLabel} | PAGO: $${tariff.usd.toFixed(2)} / Bs.${bsPaid} | FECHA: ${now}`);
+        const qrPayload = encodeURIComponent(`RUTERO MARGARITA | TICKET: ${ticketCode}${cedInfo} | RUTA: ${routeLabel}${tag}${holTag} | PAGO: $${paidUsd} / Bs.${bsPaid} | FECHA: ${now}`);
         document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qrPayload}`;
-        document.getElementById('ticketRouteName').innerText = routeLabel;
-        document.getElementById('ticketAmountInfo').innerText = `Pagado: $${tariff.usd.toFixed(2)} (Bs. ${bsPaid})`;
+        document.getElementById('ticketRouteName').innerText = routeLabel + tag + holTag;
+        document.getElementById('ticketAmountInfo').innerText = paidNum === 0
+          ? `EXONERADO: $0.00${cedInfo}`
+          : `Pagado: $${paidUsd} (Bs. ${bsPaid})${cedInfo}`;
         document.getElementById('ticketTimestamp').innerText = `Emitido: ${now}`;
         document.getElementById('ticketCodeBadge').innerText = `Código de Boleto: ${ticketCode}`;
         document.getElementById('qrTicketBox').classList.add('visible');
@@ -1168,10 +1746,13 @@
       container.innerHTML = data.map(t => {
         const dt = new Date(t.created_at).toLocaleString('es-VE', { hour12: true });
         const statusColor = t.status === 'VALID' ? '#34d399' : '#94a3b8';
+        const rName = routeLookupById[t.route_id] || t.route_id;
+        const amt = parseFloat(t.amount_usd);
+        const amtStr = amt === 0 ? 'EXONERADO ($0.00)' : `-$${amt.toFixed(2)}`;
         return `
           <div style="padding: 8px 0; border-bottom: 1px solid var(--border-light);">
-            <div style="font-weight: 600; color: ${statusColor};">${t.ticket_code} (${t.status}) — -$${parseFloat(t.amount_usd).toFixed(2)}</div>
-            <div style="font-size: 0.72rem; color: var(--text-muted);">Ruta: ${t.route_id} • Bs. ${parseFloat(t.amount_bs_at_purchase).toFixed(2)} • ${dt}</div>
+            <div style="font-weight: 600; color: ${statusColor};">${t.ticket_code} (${t.status}) — ${amtStr}</div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">${rName} • Bs. ${parseFloat(t.amount_bs_at_purchase).toFixed(2)} • ${dt}</div>
           </div>
         `;
       }).join('');
@@ -1227,7 +1808,10 @@
         return;
       }
 
-      const amountLabel = `$${parseFloat(data.amount_usd).toFixed(2)} (Bs. ${parseFloat(data.amount_bs).toFixed(2)})`;
+      const amt = parseFloat(data.amount_usd);
+      const amountLabel = amt === 0
+        ? 'Pase Exonerado por Ley ($0.00 — Verificar Cédula)'
+        : `$${amt.toFixed(2)} (Bs. ${parseFloat(data.amount_bs).toFixed(2)})`;
       resultBox.className = 'validator-result ok';
       resultBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> <strong>Pasaje Válido (${data.ticket_code}):</strong> ${data.route_name} — ${amountLabel} • Marcado como usado.`;
       inputEl.value = '';
@@ -1255,10 +1839,15 @@
       countEl.innerText = data.length;
       logEl.innerHTML = data.map(item => {
         const dt = new Date(item.validated_at).toLocaleString('es-VE', { hour12: true });
+        const rName = routeLookupById[item.route_id] || item.route_id;
+        const amt = parseFloat(item.amount_usd);
+        const amtBadge = amt === 0
+          ? 'EXONERADO ($0.00)'
+          : `$${amt.toFixed(2)} (Bs. ${parseFloat(item.amount_bs_at_purchase).toFixed(2)})`;
         return `
           <div style="padding: 8px 0; border-bottom: 1px solid var(--border-light);">
-            <div style="font-weight: 700; color: #34d399;">${item.ticket_code} • $${parseFloat(item.amount_usd).toFixed(2)} (Bs. ${parseFloat(item.amount_bs_at_purchase).toFixed(2)})</div>
-            <div style="font-size: 0.75rem; color: var(--text-main);">Ruta: ${item.route_id}</div>
+            <div style="font-weight: 700; color: #34d399;">${item.ticket_code} • ${amtBadge}</div>
+            <div style="font-size: 0.75rem; color: var(--text-main);">${rName}</div>
             <div style="font-size: 0.7rem; color: var(--text-muted);">Validado: ${dt}</div>
           </div>
         `;
@@ -1370,6 +1959,10 @@
     });
 
     window.addEventListener('DOMContentLoaded', async () => {
+      if (new Date().getDay() === 0) {
+        const holBox = document.getElementById('holidayCheckbox');
+        if (holBox) holBox.checked = true;
+      }
       updateAllCurrencyViews();
       fetchBcvRate();
       const { data: { session } } = await supabaseClient.auth.getSession();
