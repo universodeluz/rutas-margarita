@@ -788,6 +788,21 @@
               <div id="validatorResultBox" class="validator-result"></div>
             </div>
 
+            <!-- MÓDULO 4: CAJA DEL DÍA (CONDUCTOR) -->
+            <div class="city-card" style="border-color: rgba(16, 185, 129, 0.45);">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+                <h3 style="font-size: 0.98rem; font-weight: 800; color: #34d399; margin: 0;">
+                  <i class="fa-solid fa-cash-register"></i> Caja del Día (Hoy)
+                </h3>
+                <button type="button" class="btn-action" style="padding: 6px 12px; font-size: 0.75rem;" onclick="loadDriverDailySummary()">
+                  <i class="fa-solid fa-rotate"></i> Actualizar
+                </button>
+              </div>
+              <div id="driverDailySummaryBox" style="font-size: 0.84rem; color: var(--text-muted);">
+                Pulsa <strong>Actualizar</strong> para ver tu cierre del día.
+              </div>
+            </div>
+
             <div class="city-card">
               <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 8px;">
                 <i class="fa-solid fa-list-check"></i> Tickets Validados por este Conductor (<span id="validatedCount">0</span>)
@@ -830,6 +845,28 @@
             </h3>
             <div id="adminUsersList" style="font-size: 0.8rem; color: var(--text-muted);">
               Cargando usuarios...
+            </div>
+          </div>
+
+          <!-- MÓDULO 4: LIQUIDACIÓN POR RUTAS Y SUBSIDIOS (ADMIN) -->
+          <div class="city-card" style="border-color: rgba(56, 189, 248, 0.45);">
+            <h3 style="font-size: 1rem; font-weight: 800; color: #38bdf8; margin-bottom: 10px;">
+              <i class="fa-solid fa-chart-pie"></i> Liquidación por Rutas y Subsidios
+            </h3>
+            <div class="fare-rules-row" style="margin-bottom: 8px;">
+              <input type="date" id="settleDateFrom" class="text-input" style="margin: 0;">
+              <input type="date" id="settleDateTo" class="text-input" style="margin: 0;">
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+              <button type="button" class="btn-action" style="flex: 1; padding: 9px 12px;" onclick="loadAdminSettlement()">
+                <i class="fa-solid fa-magnifying-glass-chart"></i> Consultar
+              </button>
+              <button type="button" class="btn-action" style="background: transparent; border: 1px solid #34d399; color: #34d399; padding: 9px 12px;" onclick="exportSettlementCSV()">
+                <i class="fa-solid fa-file-csv"></i> Exportar CSV
+              </button>
+            </div>
+            <div id="adminSettlementBox" style="font-size: 0.82rem; color: var(--text-muted);">
+              Selecciona un rango de fechas y pulsa <strong>Consultar</strong>.
             </div>
           </div>
         </div>
@@ -966,7 +1003,6 @@
     const SUPABASE_URL = "https://yfophlskgrwakzghnvaf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_2byJdkkAHt-BrrF6KUvphg_oFoNOEVf";
 
-    // Edita aqui tus datos reales de recepcion de recargas
     const PAYMENT_ACCOUNTS = {
       pagoMovil: {
         banco: "Banco de Venezuela (0102)",
@@ -989,6 +1025,7 @@
     let cameraStream = null;
     let scanInterval = null;
     let routeLookupById = {};
+    let lastSettlementData = null;
 
     const routesData = [
       {
@@ -1078,6 +1115,14 @@
     let map = L.map('map').setView([10.9971, -63.9113], 11);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
     let activePolyline = null;
+
+    function initSettlementDates() {
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Caracas' });
+      const fromEl = document.getElementById('settleDateFrom');
+      const toEl = document.getElementById('settleDateTo');
+      if (fromEl && !fromEl.value) fromEl.value = today;
+      if (toEl && !toEl.value) toEl.value = today;
+    }
 
     function switchTab(tabId, event) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -1219,10 +1264,17 @@
       updateWalletUI();
       updateTopupPaymentDetails();
       updateCalculatedFarePreview();
+      initSettlementDates();
       await loadUserTopupRequests();
       await loadCloudTicketHistory();
-      await loadDriverValidatedLog();
-      if (isAdmin) await loadAdminDashboard();
+      if (['driver', 'operator_admin', 'superadmin'].includes(currentUserProfile.role)) {
+        await loadDriverValidatedLog();
+        await loadDriverDailySummary();
+      }
+      if (isAdmin) {
+        await loadAdminDashboard();
+        await loadAdminSettlement();
+      }
     }
 
     async function submitBenefitRequest() {
@@ -1280,9 +1332,14 @@
         const authorized = ['driver', 'operator_admin', 'superadmin'].includes(userRole);
         document.getElementById('driverLockedBox').style.display = authorized ? 'none' : 'block';
         document.getElementById('driverUnlockedBox').style.display = authorized ? 'block' : 'none';
-        if (authorized) loadDriverValidatedLog();
+        if (authorized) {
+          loadDriverValidatedLog();
+          loadDriverDailySummary();
+        }
       } else if (role === 'admin') {
+        initSettlementDates();
         loadAdminDashboard();
+        loadAdminSettlement();
       }
     }
 
@@ -1816,6 +1873,7 @@
       resultBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> <strong>Pasaje Válido (${data.ticket_code}):</strong> ${data.route_name} — ${amountLabel} • Marcado como usado.`;
       inputEl.value = '';
       await loadDriverValidatedLog();
+      await loadDriverDailySummary();
     }
 
     async function loadDriverValidatedLog() {
@@ -1852,6 +1910,131 @@
           </div>
         `;
       }).join('');
+    }
+
+    // === MÓDULO 4: CAJA DEL DÍA Y LIQUIDACIÓN ===
+    async function loadDriverDailySummary() {
+      const box = document.getElementById('driverDailySummaryBox');
+      if (!box) return;
+      box.innerHTML = 'Cargando resumen...';
+
+      const { data, error } = await supabaseClient.rpc('get_driver_daily_summary');
+      if (error || !data || !data.ok) {
+        box.innerHTML = `<span style="color:#f87171;">Error: ${error ? error.message : (data && data.error) || 'No se pudo cargar'}</span>`;
+        return;
+      }
+
+      let routesHtml = '';
+      if (Array.isArray(data.by_route) && data.by_route.length > 0) {
+        routesHtml = '<div style="margin-top:10px; border-top:1px solid #334155; padding-top:8px;">' +
+          data.by_route.map(r => `
+            <div style="display:flex; justify-content:space-between; gap:8px; padding:4px 0; font-size:0.8rem;">
+              <span>${r.route_name} (${r.tickets_count})</span>
+              <strong style="color:#34d399; white-space:nowrap;">$${Number(r.collected_usd).toFixed(2)}</strong>
+            </div>
+          `).join('') + '</div>';
+      }
+
+      box.innerHTML = `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div style="background:#0f172a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
+            <div style="font-size:0.75rem; color:#94a3b8;">Boletos validados</div>
+            <div style="font-size:1.15rem; font-weight:700; color:#f8fafc;">${data.total_tickets}</div>
+          </div>
+          <div style="background:#0f172a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
+            <div style="font-size:0.75rem; color:#94a3b8;">Total USD / Bs.</div>
+            <div style="font-size:1.05rem; font-weight:700; color:#34d399;">$${Number(data.total_usd).toFixed(2)}</div>
+            <div style="font-size:0.72rem; color:#94a3b8;">Bs. ${Number(data.total_bs).toFixed(2)}</div>
+          </div>
+        </div>
+        <div style="margin-top:8px; display:flex; justify-content:space-between; font-size:0.78rem; color:#cbd5e1; background:#0f172a; padding:8px; border-radius:8px;">
+          <span>Plenos: <b>${data.full_fare_count}</b></span>
+          <span>50% Dto: <b>${data.discounted_count}</b></span>
+          <span>Exon.: <b>${data.exempt_count}</b></span>
+        </div>
+        ${routesHtml}
+      `;
+    }
+
+    async function loadAdminSettlement() {
+      initSettlementDates();
+      const box = document.getElementById('adminSettlementBox');
+      if (!box) return;
+      box.innerHTML = 'Consultando liquidación...';
+
+      const dateFrom = document.getElementById('settleDateFrom')?.value || null;
+      const dateTo = document.getElementById('settleDateTo')?.value || null;
+
+      const { data, error } = await supabaseClient.rpc('get_admin_settlement_report', {
+        p_date_from: dateFrom,
+        p_date_to: dateTo
+      });
+
+      if (error || !data || !data.ok) {
+        box.innerHTML = `<span style="color:#f87171;">Error: ${error ? error.message : (data && data.error) || 'Acceso denegado'}</span>`;
+        return;
+      }
+
+      lastSettlementData = data;
+      const t = data.totals || {};
+
+      const rowsHtml = (data.routes || []).length
+        ? data.routes.map(r => `
+            <div style="background:#0f172a; border:1px solid #1e293b; border-radius:8px; padding:8px; margin-top:8px;">
+              <div style="font-weight:600; color:#f8fafc; font-size:0.82rem;">[${r.route_scope}] ${r.route_name}</div>
+              <div style="display:flex; justify-content:space-between; margin-top:4px; font-size:0.78rem; color:#94a3b8;">
+                <span>Tickets: <b style="color:#f8fafc;">${r.tickets_count}</b> (${r.full_count}P / ${r.discount_count}D / ${r.exempt_count}E)</span>
+                <span style="color:#34d399; font-weight:700;">$${Number(r.collected_usd).toFixed(2)}</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-top:2px; font-size:0.75rem; color:#94a3b8;">
+                <span>Bs. ${Number(r.collected_bs).toFixed(2)}</span>
+                <span style="color:#fbbf24;">Subsidio: $${Number(r.subsidy_diff_usd).toFixed(2)}</span>
+              </div>
+            </div>
+          `).join('')
+        : '<p style="color:#94a3b8; margin-top:8px;">No hay boletos validados en este rango.</p>';
+
+      box.innerHTML = `
+        <div style="background:#0f172a; border:1px solid #0284c7; border-radius:8px; padding:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+            <span>Total validados: <b>${t.tickets_count || 0}</b></span>
+            <span style="color:#34d399; font-weight:700;">$${Number(t.collected_usd || 0).toFixed(2)}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:#94a3b8; margin-top:4px;">
+            <span>Equivalente: Bs. ${Number(t.collected_bs || 0).toFixed(2)}</span>
+            <span style="color:#fbbf24;">Diferencia subsidio: $${Number(t.subsidy_diff_usd || 0).toFixed(2)}</span>
+          </div>
+        </div>
+        ${rowsHtml}
+      `;
+    }
+
+    function exportSettlementCSV() {
+      if (!lastSettlementData || !Array.isArray(lastSettlementData.routes) || lastSettlementData.routes.length === 0) {
+        alert('Primero pulsa Consultar con datos disponibles.');
+        return;
+      }
+      const headers = ['Ruta', 'Alcance', 'Tarifa_Base_USD', 'Tickets', 'Plenos', 'Descuento_50', 'Exonerados', 'Recaudado_USD', 'Recaudado_Bs', 'Subsidio_USD'];
+      const lines = [headers.join(',')];
+      lastSettlementData.routes.forEach(r => {
+        lines.push([
+          `"${String(r.route_name).replace(/"/g, '""')}"`,
+          r.route_scope,
+          Number(r.base_fare_usd).toFixed(2),
+          r.tickets_count,
+          r.full_count,
+          r.discount_count,
+          r.exempt_count,
+          Number(r.collected_usd).toFixed(2),
+          Number(r.collected_bs).toFixed(2),
+          Number(r.subsidy_diff_usd).toFixed(2)
+        ].join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `liquidacion_rutero_${lastSettlementData.date_from}_a_${lastSettlementData.date_to}.csv`;
+      a.click();
     }
 
     async function toggleQrCamera() {
@@ -1963,6 +2146,7 @@
         const holBox = document.getElementById('holidayCheckbox');
         if (holBox) holBox.checked = true;
       }
+      initSettlementDates();
       updateAllCurrencyViews();
       fetchBcvRate();
       const { data: { session } } = await supabaseClient.auth.getSession();
