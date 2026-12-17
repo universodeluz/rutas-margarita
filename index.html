@@ -803,6 +803,29 @@
               </div>
             </div>
 
+            <!-- MÓDULO 5: REPORTE DE INCIDENCIA EN RUTA -->
+            <div class="city-card" style="border-color: rgba(245, 158, 11, 0.45);">
+              <h3 style="font-size: 0.96rem; font-weight: 800; color: #fbbf24; margin-bottom: 6px;">
+                <i class="fa-solid fa-triangle-exclamation"></i> Reportar Incidencia en Ruta
+              </h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px;">
+                Registra novedades de unidad, tramo o beneficio para control operativo de la línea.
+              </p>
+              <div class="fare-rules-row">
+                <input type="text" id="incidentUnitPlate" class="text-input" style="margin: 0;" placeholder="Placa / Unidad (ej. AB123CD)">
+                <select id="incidentSeverity" class="subline-select" style="margin: 0;">
+                  <option value="MEDIUM">Severidad: Media</option>
+                  <option value="HIGH">Severidad: Alta</option>
+                  <option value="LOW">Severidad: Baja</option>
+                </select>
+              </div>
+              <input type="text" id="incidentNotes" class="text-input" placeholder="Detalle (ej. disputa de tramo en Ruta 12 o documento faltante)">
+              <button id="btnLogIncident" type="button" class="btn-action" style="width: 100%; padding: 9px 12px; background: #d97706;" onclick="submitDriverIncident()">
+                <i class="fa-solid fa-shield-halved"></i> Registrar Incidencia
+              </button>
+              <div id="incidentFeedbackBox" class="validator-result"></div>
+            </div>
+
             <div class="city-card">
               <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 8px;">
                 <i class="fa-solid fa-list-check"></i> Tickets Validados por este Conductor (<span id="validatedCount">0</span>)
@@ -867,6 +890,28 @@
             </div>
             <div id="adminSettlementBox" style="font-size: 0.82rem; color: var(--text-muted);">
               Selecciona un rango de fechas y pulsa <strong>Consultar</strong>.
+            </div>
+          </div>
+
+          <!-- MÓDULO 5: CENTRO DE SEGURIDAD Y AUDITORÍA (ADMIN) -->
+          <div class="city-card" style="border-color: rgba(217, 4, 41, 0.45);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+              <h3 style="font-size: 1rem; font-weight: 800; color: #fca5a5; margin: 0;">
+                <i class="fa-solid fa-user-shield"></i> Centro de Seguridad y Auditoría
+              </h3>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <select id="auditDaysSelect" class="subline-select" style="width: auto; margin: 0; padding: 5px 8px; font-size: 0.75rem;" onchange="loadSecurityAuditSummary()">
+                  <option value="7">7 días</option>
+                  <option value="30">30 días</option>
+                  <option value="90">90 días</option>
+                </select>
+                <button type="button" class="btn-action" style="padding: 6px 10px; font-size: 0.72rem;" onclick="loadSecurityAuditSummary()">
+                  <i class="fa-solid fa-rotate"></i>
+                </button>
+              </div>
+            </div>
+            <div id="adminSecurityAuditBox" style="font-size: 0.82rem; color: var(--text-muted);">
+              Cargando eventos de seguridad...
             </div>
           </div>
         </div>
@@ -1274,6 +1319,7 @@
       if (isAdmin) {
         await loadAdminDashboard();
         await loadAdminSettlement();
+        await loadSecurityAuditSummary();
       }
     }
 
@@ -1340,6 +1386,7 @@
         initSettlementDates();
         loadAdminDashboard();
         loadAdminSettlement();
+        loadSecurityAuditSummary();
       }
     }
 
@@ -1853,12 +1900,28 @@
       if (!data || !data.ok) {
         const reason = data && data.error;
         if (reason === 'ALREADY_USED') {
+          await supabaseClient.rpc('log_security_incident', {
+            p_event_type: 'REUSED_QR_ATTEMPT',
+            p_severity: 'HIGH',
+            p_ticket_code: code,
+            p_route_id: null,
+            p_unit_plate: document.getElementById('incidentUnitPlate')?.value.trim() || null,
+            p_notes: `Intento de reuso de ticket validado previamente (${data.used_at || 'sin fecha'}).`
+          });
           resultBox.className = 'validator-result err';
           resultBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <strong>Ticket ya utilizado (${code}):</strong> Validado previamente (${data.used_at}).`;
         } else if (reason === 'UNAUTHORIZED_DRIVER') {
           resultBox.className = 'validator-result err';
           resultBox.innerHTML = `<i class="fa-solid fa-lock"></i> Tu cuenta no tiene permisos de conductor autorizado.`;
         } else {
+          await supabaseClient.rpc('log_security_incident', {
+            p_event_type: 'INVALID_QR_ATTEMPT',
+            p_severity: 'MEDIUM',
+            p_ticket_code: code,
+            p_route_id: null,
+            p_unit_plate: document.getElementById('incidentUnitPlate')?.value.trim() || null,
+            p_notes: `Código inválido o no encontrado: ${reason || 'NOT_FOUND'}.`
+          });
           resultBox.className = 'validator-result err';
           resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>Ticket no válido (${code}):</strong> ${reason || 'No encontrado'}.`;
         }
@@ -2035,6 +2098,103 @@
       a.href = URL.createObjectURL(blob);
       a.download = `liquidacion_rutero_${lastSettlementData.date_from}_a_${lastSettlementData.date_to}.csv`;
       a.click();
+    }
+
+    // === MÓDULO 5: SEGURIDAD Y AUDITORÍA ===
+    async function submitDriverIncident() {
+      if (!currentSessionUser) return;
+      const plate = document.getElementById('incidentUnitPlate')?.value.trim() || '';
+      const severity = document.getElementById('incidentSeverity')?.value || 'MEDIUM';
+      const notes = document.getElementById('incidentNotes')?.value.trim() || '';
+      const feedback = document.getElementById('incidentFeedbackBox');
+      const btn = document.getElementById('btnLogIncident');
+
+      if (!notes && !plate) {
+        feedback.className = 'validator-result err';
+        feedback.innerText = 'Indica la placa/unidad o el detalle de la incidencia.';
+        return;
+      }
+
+      btn.disabled = true;
+      feedback.className = 'validator-result';
+      try {
+        const { data, error } = await supabaseClient.rpc('log_security_incident', {
+          p_event_type: 'INCIDENT_REPORT',
+          p_severity: severity,
+          p_ticket_code: document.getElementById('driverTicketInput')?.value.trim() || null,
+          p_route_id: null,
+          p_unit_plate: plate || null,
+          p_notes: notes || 'Incidencia reportada por conductor.'
+        });
+
+        if (error || !data || !data.ok) {
+          feedback.className = 'validator-result err';
+          feedback.innerText = 'No se pudo registrar la incidencia: ' + (error ? error.message : (data && data.error));
+          return;
+        }
+
+        document.getElementById('incidentNotes').value = '';
+        feedback.className = 'validator-result ok';
+        feedback.innerText = 'Incidencia registrada en el centro de seguridad.';
+        if (currentUserProfile && ['superadmin', 'operator_admin'].includes(currentUserProfile.role)) {
+          await loadSecurityAuditSummary();
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadSecurityAuditSummary() {
+      const box = document.getElementById('adminSecurityAuditBox');
+      if (!box) return;
+      box.innerHTML = 'Cargando eventos de seguridad...';
+
+      const days = parseInt(document.getElementById('auditDaysSelect')?.value || '7', 10);
+      const { data, error } = await supabaseClient.rpc('get_security_audit_summary', {
+        p_days: days
+      });
+
+      if (error || !data || !data.ok) {
+        box.innerHTML = `<span style="color:#f87171;">Error: ${error ? error.message : (data && data.error) || 'Acceso denegado'}</span>`;
+        return;
+      }
+
+      const c = data.counts || {};
+      const recentHtml = (data.recent || []).length
+        ? data.recent.map(ev => {
+            const dt = new Date(ev.created_at).toLocaleString('es-VE', { hour12: true });
+            const sevColor = ev.severity === 'HIGH' ? '#fca5a5' : (ev.severity === 'LOW' ? '#94a3b8' : '#fbbf24');
+            return `
+              <div style="background:#0f172a; border:1px solid #1e293b; border-radius:8px; padding:8px; margin-top:8px;">
+                <div style="display:flex; justify-content:space-between; gap:8px; font-size:0.78rem;">
+                  <strong style="color:${sevColor};">${ev.event_type} [${ev.severity}]</strong>
+                  <span style="color:#94a3b8; font-size:0.7rem;">${dt}</span>
+                </div>
+                <div style="font-size:0.75rem; color:#cbd5e1; margin-top:3px;">
+                  ${ev.ticket_code ? `Ticket: <b>${ev.ticket_code}</b> • ` : ''}${ev.unit_plate ? `Unidad: <b>${ev.unit_plate}</b> • ` : ''}${ev.notes || ''}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<p style="color:#94a3b8; margin-top:8px;">Sin alertas registradas en este período.</p>';
+
+      box.innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:8px;">
+          <div style="background:#0f172a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
+            <div style="font-size:0.72rem; color:#94a3b8;">QR Reusados</div>
+            <div style="font-size:1.05rem; font-weight:700; color:#fca5a5;">${c.reused_qr || 0}</div>
+          </div>
+          <div style="background:#0f172a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
+            <div style="font-size:0.72rem; color:#94a3b8;">QR Inválidos</div>
+            <div style="font-size:1.05rem; font-weight:700; color:#fbbf24;">${c.invalid_qr || 0}</div>
+          </div>
+          <div style="background:#0f172a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
+            <div style="font-size:0.72rem; color:#94a3b8;">Incidencias</div>
+            <div style="font-size:1.05rem; font-weight:700; color:#38bdf8;">${c.incidents || 0}</div>
+          </div>
+        </div>
+        ${recentHtml}
+      `;
     }
 
     async function toggleQrCamera() {
