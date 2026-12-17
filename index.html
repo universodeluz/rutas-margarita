@@ -893,13 +893,17 @@
             </div>
           </div>
 
-          <!-- MÓDULO 5: CENTRO DE SEGURIDAD Y AUDITORÍA (ADMIN) -->
+          <!-- MÓDULO 5 & 6: CENTRO DE SEGURIDAD Y AUDITORÍA (ADMIN) -->
           <div class="city-card" style="border-color: rgba(217, 4, 41, 0.45);">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
               <h3 style="font-size: 1rem; font-weight: 800; color: #fca5a5; margin: 0;">
                 <i class="fa-solid fa-user-shield"></i> Centro de Seguridad y Auditoría
               </h3>
-              <div style="display: flex; gap: 6px; align-items: center;">
+              <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                <select id="auditFilterResolved" class="subline-select" style="width: auto; margin: 0; padding: 5px 8px; font-size: 0.75rem;" onchange="loadSecurityAuditSummary()">
+                  <option value="false">Todos</option>
+                  <option value="true">Solo pendientes</option>
+                </select>
                 <select id="auditDaysSelect" class="subline-select" style="width: auto; margin: 0; padding: 5px 8px; font-size: 0.75rem;" onchange="loadSecurityAuditSummary()">
                   <option value="7">7 días</option>
                   <option value="30">30 días</option>
@@ -1077,9 +1081,9 @@
         id: "ruta-12",
         name: "Nueva Ruta 12: Juan Griego ➔ Gómez ➔ Antolín del Campo (06:00 AM - 07:00 PM)",
         operators: [
-          { name: "Tramo Largo: Juan Griego – Paraguachí / Playa El Agua / Parguito / El Tirano", type: "Línea Virgen del Carmen / Coop. Antolín", fareUsd: 1.50 },
-          { name: "Tramo Medio: Juan Griego – Guayacán/Manzanillo | Guayacán – Altagracia/Paraguachí", type: "Línea Virgen del Carmen / Coop. Antolín", fareUsd: 1.00 },
-          { name: "Tramo Corto: Guayacán – Manzanillo / Pedro González", type: "Línea Virgen del Carmen / Coop. Antolín", fareUsd: 0.65 }
+          { name: "Tramo Largo: Juan Griego – Paraguachí / Playa El Agua / Parguito / El Tirano", type: "Línea Virgen del Carmen / Coop. Antolín", fareUsd: 1.50, passIndex: 0 },
+          { name: "Tramo Medio: Juan Griego – Guayacán/Manzanillo | Guayacán – Altagracia/Paraguachí", type: "Línea Virgen del Carmen / Coop. Antolín", fareUsd: 1.00, passIndex: 1 },
+          { name: "Tramo Corto: Guayacán – Manzanillo / Pedro González", type: "Línea Virgen del Carmen / Coop. Antolín", fareUsd: 0.65, passIndex: 2 }
         ],
         coords: [
           [11.0818, -63.9654], [11.0615, -63.9140], [11.1025, -63.8820],
@@ -1090,7 +1094,7 @@
         id: "ruta-70",
         name: "Nueva Ruta 70: Terminal Juan Griego ➔ C.C. Bayside",
         operators: [
-          { name: "Asociación de Transporte Ruta 70", type: "Bus / Colectivo", fareUsd: 1.50, schedule: "05:00 AM - 09:00 PM" }
+          { name: "Asociación de Transporte Ruta 70", type: "Bus / Colectivo", fareUsd: 1.50, schedule: "05:00 AM - 09:00 PM", passIndex: 3 }
         ],
         coords: [
           [11.0818, -63.9654], [11.1200, -63.9300], [11.0500, -63.8900],
@@ -1102,8 +1106,8 @@
         id: "porlamar-punta-de-piedras",
         name: "Porlamar ↔ Punta de Piedras (Terminal de Ferries)",
         operators: [
-          { name: "Bus Margarita / TransMargarita", type: "Bus Yutong", fareUsd: 1.00 },
-          { name: "Línea Tubores / Por Puesto", type: "Carro por Puesto", fareUsd: 1.50 }
+          { name: "Bus Margarita / TransMargarita", type: "Bus Yutong", fareUsd: 1.00, passIndex: 4 },
+          { name: "Línea Tubores / Por Puesto", type: "Carro por Puesto", fareUsd: 1.50, passIndex: 4 }
         ],
         coords: [[10.9576, -63.8697], [10.9123, -63.9142], [10.9085, -64.1011]]
       },
@@ -1111,8 +1115,8 @@
         id: "porlamar-macanao",
         name: "Porlamar ↔ Península de Macanao (Boca de Río / Punta Arenas)",
         operators: [
-          { name: "Línea Macanao Express", type: "Colectivo / Bus", fareUsd: 2.00 },
-          { name: "Carros por Puesto Macanao", type: "Por Puesto", fareUsd: 2.50 }
+          { name: "Línea Macanao Express", type: "Colectivo / Bus", fareUsd: 2.00, passIndex: 5 },
+          { name: "Carros por Puesto Macanao", type: "Por Puesto", fareUsd: 2.50, passIndex: 5 }
         ],
         coords: [[10.9576, -63.8697], [10.9085, -64.1011], [10.9633, -64.1782], [10.9751, -64.3982]]
       },
@@ -1120,8 +1124,8 @@
         id: "antolin-corto",
         name: "Antolín del Campo (Ruta Corta Interna y Comunidades)",
         operators: [
-          { name: "Carros por Puesto Ruta Corta Antolín", type: "Por Puesto / Comunal", fareUsd: 0.75 },
-          { name: "Línea Comunitaria Paraguachí - El Tirano", type: "Colectivo", fareUsd: 0.75 }
+          { name: "Carros por Puesto Ruta Corta Antolín", type: "Por Puesto / Comunal", fareUsd: 0.75, passIndex: 6 },
+          { name: "Línea Comunitaria Paraguachí - El Tirano", type: "Colectivo", fareUsd: 0.75, passIndex: 6 }
         ],
         coords: [[11.1438, -63.8625], [11.1120, -63.8500], [11.0850, -63.8400]]
       },
@@ -1129,8 +1133,8 @@
         id: "porlamar-juangriego",
         name: "Porlamar ↔ Juangriego",
         operators: [
-          { name: "Línea Juangriego / Turis-Mar", type: "Colectivo", fareUsd: 1.00 },
-          { name: "Carros por Puesto Norte", type: "Por Puesto", fareUsd: 1.50 }
+          { name: "Línea Juangriego / Turis-Mar", type: "Colectivo", fareUsd: 1.00, passIndex: 7 },
+          { name: "Carros por Puesto Norte", type: "Por Puesto", fareUsd: 1.50, passIndex: 7 }
         ],
         coords: [[10.9576, -63.8697], [10.9631, -63.8491], [11.0333, -63.8628], [11.0818, -63.9654]]
       }
@@ -1185,6 +1189,15 @@
 
       if (tabId !== 'tab-pass') stopQrCamera();
       if (tabId === 'tab-lines') setTimeout(() => map.invalidateSize(), 200);
+    }
+
+    function goToPassWithTariffIndex(passIdx) {
+      const sel = document.getElementById('passRouteSelect');
+      if (sel && passTariffs[passIdx] !== undefined) {
+        sel.value = String(passIdx);
+        updateCalculatedFarePreview();
+      }
+      switchTab('tab-pass');
     }
 
     function setAuthMode(mode) {
@@ -2100,7 +2113,7 @@
       a.click();
     }
 
-    // === MÓDULO 5: SEGURIDAD Y AUDITORÍA ===
+    // === MÓDULO 5 & 6: SEGURIDAD Y AUDITORÍA ===
     async function submitDriverIncident() {
       if (!currentSessionUser) return;
       const plate = document.getElementById('incidentUnitPlate')?.value.trim() || '';
@@ -2144,14 +2157,27 @@
       }
     }
 
+    async function handleResolveSecurityEvent(eventId) {
+      const { data, error } = await supabaseClient.rpc('resolve_security_event', {
+        p_event_id: eventId
+      });
+      if (error || !data || !data.ok) {
+        alert('No se pudo marcar como resuelto: ' + (error ? error.message : (data && data.error)));
+        return;
+      }
+      await loadSecurityAuditSummary();
+    }
+
     async function loadSecurityAuditSummary() {
       const box = document.getElementById('adminSecurityAuditBox');
       if (!box) return;
       box.innerHTML = 'Cargando eventos de seguridad...';
 
       const days = parseInt(document.getElementById('auditDaysSelect')?.value || '7', 10);
+      const onlyUnresolved = document.getElementById('auditFilterResolved')?.value === 'true';
       const { data, error } = await supabaseClient.rpc('get_security_audit_summary', {
-        p_days: days
+        p_days: days,
+        p_only_unresolved: onlyUnresolved
       });
 
       if (error || !data || !data.ok) {
@@ -2164,32 +2190,42 @@
         ? data.recent.map(ev => {
             const dt = new Date(ev.created_at).toLocaleString('es-VE', { hour12: true });
             const sevColor = ev.severity === 'HIGH' ? '#fca5a5' : (ev.severity === 'LOW' ? '#94a3b8' : '#fbbf24');
+            const statusPill = ev.resolved
+              ? `<span class="status-badge st-approved">Resuelto</span>`
+              : `<button type="button" class="btn-action" style="background: var(--insular-green); padding: 4px 8px; font-size: 0.7rem;" onclick="handleResolveSecurityEvent('${ev.id}')"><i class="fa-solid fa-check"></i> Marcar resuelto</button>`;
             return `
               <div style="background:#0f172a; border:1px solid #1e293b; border-radius:8px; padding:8px; margin-top:8px;">
-                <div style="display:flex; justify-content:space-between; gap:8px; font-size:0.78rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.78rem; flex-wrap:wrap;">
                   <strong style="color:${sevColor};">${ev.event_type} [${ev.severity}]</strong>
-                  <span style="color:#94a3b8; font-size:0.7rem;">${dt}</span>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="color:#94a3b8; font-size:0.7rem;">${dt}</span>
+                    ${statusPill}
+                  </div>
                 </div>
-                <div style="font-size:0.75rem; color:#cbd5e1; margin-top:3px;">
+                <div style="font-size:0.75rem; color:#cbd5e1; margin-top:4px;">
                   ${ev.ticket_code ? `Ticket: <b>${ev.ticket_code}</b> • ` : ''}${ev.unit_plate ? `Unidad: <b>${ev.unit_plate}</b> • ` : ''}${ev.notes || ''}
                 </div>
               </div>
             `;
           }).join('')
-        : '<p style="color:#94a3b8; margin-top:8px;">Sin alertas registradas en este período.</p>';
+        : '<p style="color:#94a3b8; margin-top:8px;">Sin alertas registradas en este filtro.</p>';
 
       box.innerHTML = `
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:8px;">
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:8px;">
           <div style="background:#0f172a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
-            <div style="font-size:0.72rem; color:#94a3b8;">QR Reusados</div>
+            <div style="font-size:0.68rem; color:#94a3b8;">Pendientes</div>
+            <div style="font-size:1.05rem; font-weight:700; color:#fbbf24;">${c.unresolved || 0}</div>
+          </div>
+          <div style="background:#0f172a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
+            <div style="font-size:0.68rem; color:#94a3b8;">QR Reusados</div>
             <div style="font-size:1.05rem; font-weight:700; color:#fca5a5;">${c.reused_qr || 0}</div>
           </div>
           <div style="background:#0f172a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
-            <div style="font-size:0.72rem; color:#94a3b8;">QR Inválidos</div>
-            <div style="font-size:1.05rem; font-weight:700; color:#fbbf24;">${c.invalid_qr || 0}</div>
+            <div style="font-size:0.68rem; color:#94a3b8;">QR Inválidos</div>
+            <div style="font-size:1.05rem; font-weight:700; color:#f59e0b;">${c.invalid_qr || 0}</div>
           </div>
           <div style="background:#0f172a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
-            <div style="font-size:0.72rem; color:#94a3b8;">Incidencias</div>
+            <div style="font-size:0.68rem; color:#94a3b8;">Incidencias</div>
             <div style="font-size:1.05rem; font-weight:700; color:#38bdf8;">${c.incidents || 0}</div>
           </div>
         </div>
@@ -2264,7 +2300,7 @@
       container.innerHTML = '';
       const rate = parseFloat(document.getElementById('exchangeRate').value) || 1;
 
-      routesData.forEach(route => {
+      routesData.forEach((route, rIdx) => {
         const card = document.createElement('div');
         card.className = 'route-item-card';
         card.onclick = () => selectRouteOnMap(route);
@@ -2272,23 +2308,31 @@
         let optionsHtml = '';
         route.operators.forEach((op, index) => {
           const fareBs = (op.fareUsd * rate).toFixed(2);
-          optionsHtml += `<option value="${index}">${op.name} ($${op.fareUsd.toFixed(2)} / ~Bs. ${fareBs})</option>`;
+          const pIdx = op.passIndex !== undefined ? op.passIndex : 0;
+          optionsHtml += `<option value="${index}" data-pass-index="${pIdx}">${op.name} ($${op.fareUsd.toFixed(2)} / ~Bs. ${fareBs})</option>`;
         });
 
         const gmapsQuery = encodeURIComponent(route.name + " Isla de Margarita");
 
         card.innerHTML = `
           <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; color: var(--text-main);">${route.name}</div>
-          <select class="subline-select" onclick="event.stopPropagation()">
+          <select id="routeOpSelect-${rIdx}" class="subline-select" onclick="event.stopPropagation()">
             ${optionsHtml}
           </select>
           <div style="display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px;">
-            <button class="btn-action" style="background: var(--insular-blue); font-size: 0.7rem; padding: 4px 8px;" onclick="event.stopPropagation(); switchTab('tab-pass')"><i class="fa-solid fa-qrcode"></i> Pagar Pase</button>
+            <button class="btn-action" style="background: var(--insular-blue); font-size: 0.7rem; padding: 4px 8px;" onclick="event.stopPropagation(); paySelectedRouteOperator(${rIdx})"><i class="fa-solid fa-qrcode"></i> Pagar Pase</button>
             <a href="https://www.google.com/maps/search/?api=1&query=${gmapsQuery}" target="_blank" class="btn-action" style="background: #16a34a; font-size: 0.7rem; padding: 4px 8px;" onclick="event.stopPropagation()"><i class="fa-solid fa-location-arrow"></i> Google Maps</a>
           </div>
         `;
         container.appendChild(card);
       });
+    }
+
+    function paySelectedRouteOperator(rIdx) {
+      const sel = document.getElementById(`routeOpSelect-${rIdx}`);
+      const opt = sel && sel.options[sel.selectedIndex];
+      const passIdx = opt ? parseInt(opt.getAttribute('data-pass-index') || '0', 10) : 0;
+      goToPassWithTariffIndex(passIdx);
     }
 
     function selectRouteOnMap(route) {
